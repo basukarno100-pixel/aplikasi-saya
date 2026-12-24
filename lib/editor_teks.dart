@@ -15,6 +15,15 @@ class LapisanTeks {
   Color garis = Colors.red;
   double tebalGaris = 6;
   bool bayangan = true;
+    bool tebal = false, miring = false;
+  bool garisBawah = false, coret = false;
+  int rata = 1;
+  double spasiHuruf = 0, spasiBaris = 1.2;
+  Color latar = Colors.transparent;
+  double lengkungLatar = 8, jarakLatar = 8;
+  bool gradasi = false;
+  Color warna2 = Colors.pink;
+  double opasitas = 1;
 }
 
 class EditorTeks extends StatefulWidget {
@@ -249,6 +258,59 @@ static final _font = <TextStyle Function()>[
               label: const Text('Ubah teks')),
         ]);
     }
+  }
+
+  Widget _teksWidget2(LapisanTeks l, double lebar) {
+    final ukuran = lebar * 0.09 * l.skala;
+    final gaya = TextStyle(
+      fontFamily: _font[l.font],
+      fontSize: ukuran,
+      height: l.spasiBaris,
+      letterSpacing: l.spasiHuruf * l.skala,
+      fontWeight: l.tebal ? FontWeight.w900 : FontWeight.w500,
+      fontStyle: l.miring ? FontStyle.italic : FontStyle.normal,
+      decoration: TextDecoration.combine([
+        if (l.garisBawah) TextDecoration.underline,
+        if (l.coret) TextDecoration.lineThrough,
+      ]),
+      decorationColor: l.warna,
+      color: l.gradasi ? Colors.white : l.warna,
+      shadows: l.bayangan
+          ? [Shadow(color: Colors.black54, blurRadius: 6 * l.skala, offset: Offset(2 * l.skala, 2 * l.skala))]
+          : null,
+    );
+    final rataTeks = l.rata == 0 ? TextAlign.left : (l.rata == 2 ? TextAlign.right : TextAlign.center);
+    Widget isi = Stack(children: [
+      if (l.tebalGaris > 0)
+        Text(l.teks, textAlign: rataTeks, style: gaya.copyWith(
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = l.tebalGaris * l.skala
+            ..color = l.garis,
+        )),
+      Text(l.teks, textAlign: rataTeks, style: gaya),
+    ]);
+    if (l.gradasi) {
+      isi = ShaderMask(
+        shaderCallback: (r) => LinearGradient(colors: [l.warna, l.warna2]).createShader(r),
+        blendMode: BlendMode.srcIn,
+        child: isi,
+      );
+    }
+    return Opacity(
+      opacity: l.opasitas,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: l.jarakLatar * l.skala,
+          vertical: l.jarakLatar * 0.6 * l.skala,
+        ),
+        decoration: BoxDecoration(
+          color: l.latar,
+          borderRadius: BorderRadius.circular(l.lengkungLatar * l.skala),
+        ),
+        child: isi,
+      ),
+    );
   }
 
   @override
