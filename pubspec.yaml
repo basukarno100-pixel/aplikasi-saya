@@ -18,6 +18,7 @@ dependencies:
   encrypt: any
   image: any
   pro_image_editor: any
+  google_font: any
 
 flutter:
   uses-material-design: true
