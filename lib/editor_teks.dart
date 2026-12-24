@@ -360,6 +360,21 @@ static final _font = <TextStyle Function()>[
             ),
           ],
         ),
+                Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: () => setState(() => l.x = 0.5),
+              icon: const Icon(Icons.align_horizontal_center),
+              label: const Text('Tengah X'),
+            ),
+            TextButton.icon(
+              onPressed: () => setState(() => l.y = 0.5),
+              icon: const Icon(Icons.align_vertical_center),
+              label: const Text('Tengah Y'),
+            ),
+          ],
+        ),
       ]));
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
