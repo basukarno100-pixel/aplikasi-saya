@@ -34,24 +34,19 @@ class _EditorTeksState extends State<EditorTeks> {
   bool _menyimpan = false;
   double _skalaAwal = 1, _putarAwal = 0;
 
-  final _font = <TextStyle Function()>[
-    () => GoogleFonts.roboto(),
-    () => GoogleFonts.poppins(),
-    () => GoogleFonts.bebasNeue(),
-    () => GoogleFonts.oswald(),
-    () => GoogleFonts.playfairDisplay(),
-    () => GoogleFonts.pacifico(),
-    () => GoogleFonts.dancingScript(),
-    () => GoogleFonts.permanentMarker(),
-    () => GoogleFonts.lobster(),
-    () => GoogleFonts.amiri(),
-    () => GoogleFonts.anton(),
-    () => GoogleFonts.luckiestGuy(),
-  ];
-  final _namaFont = [
-    'Roboto', 'Poppins', 'Bebas', 'Oswald', 'Playfair', 'Pacifico',
-    'Dancing', 'Marker', 'Lobster', 'Amiri', 'Anton', 'Luckiest'
-  ];
+final _namaFont = [
+  'Roboto', 'Poppins', 'Bebas Neue', 'Oswald', 'Playfair Display',
+  'Pacifico', 'Dancing Script', 'Permanent Marker', 'Lobster', 'Amiri',
+  'Anton', 'Luckiest Guy', 'Montserrat', 'Caveat', 'Righteous',
+  'Alfa Slab One', 'Archivo Black', 'Inter', 'Open Sans', 'Lato',
+  'Raleway', 'Nunito', 'Quicksand', 'Comfortaa', 'Fredoka', 'Bangers',
+  'Amatic SC', 'Satisfy', 'Great Vibes', 'Cinzel', 'Merriweather',
+  'Scheherazade New', 'Cairo', 'Tajawal', 'Almarai', 'Aref Ruqaa',
+  'Lateef', 'Reem Kufi',
+];
+final _font = <TextStyle Function()>[
+  for (final n in _namaFont) () => TextStyle(fontFamily: n),
+];
   final _warna = [
     Colors.white, Colors.black, Colors.yellow, Colors.orange,
     Colors.red, Colors.pink, Colors.purple, Colors.blue,
