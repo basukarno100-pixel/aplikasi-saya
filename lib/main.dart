@@ -1,46 +1,137 @@
+Tahap 3: *brankas*. Kita buat PIN dulu, sidik jari menyusul setelah ini terbukti jalan, karena sidik jari butuh ubahan di file Android juga.
+
+Cara kerjanya:
 
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+import 'package:encrypt/encrypt.dart' as enc;
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+
+String? pinSesi;
 
 void main() => runApp(const MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Beranda(),
     ));
 
-// ---------- Penyimpanan recycle bin ----------
-class Sampah {
-  static Future<Directory> folder() async {
+// ---------- PIN ----------
+String sidikPin(String pin) =>
+    sha256.convert(utf8.encode('galeri:$pin')).toString();
+
+Future<String?> mintaPin(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance();
+  final tersimpan = prefs.getString('pin_hash');
+
+  Future<String?> dialog(String judul) async {
+    final c = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(judul),
+        content: TextField(
+          controller: c,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'PIN'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, c.text.trim()),
+              child: const Text('OK')),
+        ],
+      ),
+    );
+  }
+
+  if (tersimpan == null) {
+    final pertama = await dialog('Buat PIN brankas');
+    if (pertama == null || pertama.length < 4) return null;
+    final kedua = await dialog('Ulangi PIN');
+    if (kedua != pertama) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('PIN tidak sama, coba lagi.')));
+      }
+      return null;
+    }
+    await prefs.setString('pin_hash', sidikPin(pertama));
+    return pertama;
+  }
+
+  final pin = await dialog('Masukkan PIN brankas');
+  if (pin == null) return null;
+  if (sidikPin(pin) != tersimpan) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('PIN salah.')));
+    }
+    return null;
+  }
+  return pin;
+}
+
+// ---------- Penyimpanan berkas terenkripsi / recycle bin ----------
+class Gudang {
+  static Future<Directory> folder(String nama) async {
     final dasar = await getApplicationDocumentsDirectory();
-    final f = Directory('${dasar.path}/recycle_bin');
+    final f = Directory('${dasar.path}/$nama');
     if (!await f.exists()) await f.create(recursive: true);
     return f;
   }
 
-  static Future<File> berkasIndeks() async =>
-      File('${(await folder()).path}/indeks.json');
-
-  static Future<List<Map<String, dynamic>>> baca() async {
-    final f = await berkasIndeks();
+  static Future<List<Map<String, dynamic>>> bacaIndeks(String nama) async {
+    final f = File('${(await folder(nama)).path}/indeks.json');
     if (!await f.exists()) return [];
     try {
-      final daftar = jsonDecode(await f.readAsString()) as List;
-      return daftar.cast<Map<String, dynamic>>();
+      return (jsonDecode(await f.readAsString()) as List)
+          .cast<Map<String, dynamic>>();
     } catch (_) {
       return [];
     }
   }
 
-  static Future<void> tulis(List<Map<String, dynamic>> daftar) async {
-    await (await berkasIndeks()).writeAsString(jsonEncode(daftar));
+  static Future<void> tulisIndeks(
+      String nama, List<Map<String, dynamic>> daftar) async {
+    final f = File('${(await folder(nama)).path}/indeks.json');
+    await f.writeAsString(jsonEncode(daftar));
   }
 
-  static Future<void> bersihkanLama() async {
-    final daftar = await baca();
+  static enc.Encrypter aes(String pin) => enc.Encrypter(enc.AES(
+        enc.Key(Uint8List.fromList(
+            sha256.convert(utf8.encode(pin)).bytes)),
+        mode: enc.AESMode.cbc,
+      ));
+
+  static Future<File> enkripsiKe(
+      String folderNama, String namaBerkas, List<int> data, String pin) async {
+    final iv = enc.IV.fromSecureRandom(16);
+    final hasil = aes(pin).encryptBytes(data, iv: iv);
+    final f = File('${(await folder(folderNama)).path}/$namaBerkas');
+    await f.writeAsBytes([...iv.bytes, ...hasil.bytes]);
+    return f;
+  }
+
+  static Future<Uint8List> dekripsi(File f, String pin) async {
+    final data = await f.readAsBytes();
+    final iv = enc.IV(Uint8List.fromList(data.sublist(0, 16)));
+    return Uint8List.fromList(aes(pin).decryptBytes(
+      enc.Encrypted(Uint8List.fromList(data.sublist(16))),
+      iv: iv,
+    ));
+  }
+
+  static Future<void> bersihkanSampahLama() async {
+    final daftar = await bacaIndeks('recycle_bin');
     final batas = DateTime.now().subtract(const Duration(days: 30));
     final sisa = <Map<String, dynamic>>[];
     for (final item in daftar) {
@@ -52,7 +143,7 @@ class Sampah {
         sisa.add(item);
       }
     }
-    await tulis(sisa);
+    await tulisIndeks('recycle_bin', sisa);
   }
 }
 
@@ -74,6 +165,7 @@ class _BerandaState extends State<Beranda> {
         index: tab,
         children: [
           Galeri(key: ValueKey('galeri$penyegar')),
+          Brankas(key: ValueKey('brankas$penyegar')),
           RecycleBin(key: ValueKey('sampah$penyegar')),
         ],
       ),
@@ -82,12 +174,17 @@ class _BerandaState extends State<Beranda> {
         onDestinationSelected: (i) => setState(() {
           tab = i;
           penyegar++;
+          if (i != 1) pinSesi = null; // brankas terkunci lagi saat ditinggal
         }),
         destinations: const [
           NavigationDestination(
               icon: Icon(Icons.photo_library_outlined),
               selectedIcon: Icon(Icons.photo_library),
               label: 'Galeri'),
+          NavigationDestination(
+              icon: Icon(Icons.lock_outline),
+              selectedIcon: Icon(Icons.lock),
+              label: 'Brankas'),
           NavigationDestination(
               icon: Icon(Icons.delete_outline),
               selectedIcon: Icon(Icons.delete),
@@ -116,7 +213,7 @@ class _GaleriState extends State<Galeri> {
   }
 
   Future<void> muat() async {
-    await Sampah.bersihkanLama();
+    await Gudang.bersihkanSampahLama();
     final izin = await PhotoManager.requestPermissionExtend();
     if (!izin.hasAccess) {
       setState(() => pesan = 'Izin foto dan video belum diberikan.');
@@ -220,25 +317,59 @@ class _PratinjauState extends State<Pratinjau> {
     final asal = berkas;
     if (asal == null) return;
     final nama = widget.aset.title ?? asal.path.split('/').last;
-    final tujuan =
-        File('${(await Sampah.folder()).path}/${DateTime.now().millisecondsSinceEpoch}_$nama');
+    final tujuan = File(
+        '${(await Gudang.folder('recycle_bin')).path}/${DateTime.now().millisecondsSinceEpoch}_$nama');
     await asal.copy(tujuan.path);
-
     final terhapus =
         await PhotoManager.editor.deleteWithIds([widget.aset.id]);
     if (terhapus.isEmpty) {
-      // Pengguna membatalkan di dialog sistem, batalkan juga salinannya.
       if (await tujuan.exists()) await tujuan.delete();
       return;
     }
-    final daftar = await Sampah.baca();
+    final daftar = await Gudang.bacaIndeks('recycle_bin');
     daftar.add({
       'path': tujuan.path,
       'nama': nama,
       'video': widget.aset.type == AssetType.video,
       'dihapus': DateTime.now().toIso8601String(),
     });
-    await Sampah.tulis(daftar);
+    await Gudang.tulisIndeks('recycle_bin', daftar);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  Future<void> keBrankas() async {
+    final asal = berkas;
+    if (asal == null) return;
+    final pin = await mintaPin(context);
+    if (pin == null) return;
+    final nama = widget.aset.title ?? asal.path.split('/').last;
+    final cap = DateTime.now().millisecondsSinceEpoch;
+    final berkasEnc = await Gudang.enkripsiKe(
+        'brankas', '${cap}_$nama.enc', await asal.readAsBytes(), pin);
+    final thumb = await widget.aset
+        .thumbnailDataWithSize(const ThumbnailSize(200, 200));
+    File? thumbEnc;
+    if (thumb != null) {
+      thumbEnc =
+          await Gudang.enkripsiKe('brankas', '${cap}_thumb.enc', thumb, pin);
+    }
+    final terhapus =
+        await PhotoManager.editor.deleteWithIds([widget.aset.id]);
+    if (terhapus.isEmpty) {
+      if (await berkasEnc.exists()) await berkasEnc.delete();
+      if (thumbEnc != null && await thumbEnc.exists()) {
+        await thumbEnc.delete();
+      }
+      return;
+    }
+    final daftar = await Gudang.bacaIndeks('brankas');
+    daftar.add({
+      'path': berkasEnc.path,
+      'thumb': thumbEnc?.path,
+      'nama': nama,
+      'video': widget.aset.type == AssetType.video,
+    });
+    await Gudang.tulisIndeks('brankas', daftar);
     if (mounted) Navigator.pop(context, true);
   }
 
@@ -256,6 +387,10 @@ class _PratinjauState extends State<Pratinjau> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.lock_outline),
+            onPressed: keBrankas,
+          ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: keRecycleBin,
@@ -287,6 +422,188 @@ class _PratinjauState extends State<Pratinjau> {
   }
 }
 
+// ---------- Brankas ----------
+class Brankas extends StatefulWidget {
+  const Brankas({super.key});
+  @override
+  State<Brankas> createState() => _BrankasState();
+}
+
+class _BrankasState extends State<Brankas> {
+  List<Map<String, dynamic>> daftar = [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (pinSesi != null) muat();
+  }
+
+  Future<void> muat() async {
+    final d = await Gudang.bacaIndeks('brankas');
+    if (mounted) setState(() => daftar = d.reversed.toList());
+  }
+
+  Future<void> bukaKunci() async {
+    final pin = await mintaPin(context);
+    if (pin == null) return;
+    setState(() => pinSesi = pin);
+    muat();
+  }
+
+  Future<void> hapusItem(Map<String, dynamic> item) async {
+    for (final kunci in ['path', 'thumb']) {
+      final p = item[kunci];
+      if (p != null) {
+        final f = File(p);
+        if (await f.exists()) await f.delete();
+      }
+    }
+    final semua = await Gudang.bacaIndeks('brankas');
+    semua.removeWhere((e) => e['path'] == item['path']);
+    await Gudang.tulisIndeks('brankas', semua);
+    muat();
+  }
+
+  Future<void> pulihkan(Map<String, dynamic> item) async {
+    final pin = pinSesi;
+    if (pin == null) return;
+    final data = await Gudang.dekripsi(File(item['path']), pin);
+    final sementara = File(
+        '${(await getTemporaryDirectory()).path}/${item['nama']}');
+    await sementara.writeAsBytes(data);
+    if (item['video'] == true) {
+      await PhotoManager.editor.saveVideo(sementara, title: item['nama']);
+    } else {
+      await PhotoManager.editor
+          .saveImageWithPath(sementara.path, title: item['nama']);
+    }
+    if (await sementara.exists()) await sementara.delete();
+    await hapusItem(item);
+  }
+
+  void pilihan(Map<String, dynamic> item) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (item['video'] != true)
+              ListTile(
+                leading: const Icon(Icons.visibility_outlined),
+                title: const Text('Lihat'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => LihatBrankas(item: item)),
+                  );
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.lock_open_outlined),
+              title: const Text('Keluarkan ke galeri'),
+              onTap: () {
+                Navigator.pop(context);
+                pulihkan(item);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text('Hapus permanen'),
+              onTap: () {
+                Navigator.pop(context);
+                hapusItem(item);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (pinSesi == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Brankas')),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock, size: 64),
+              const SizedBox(height: 16),
+              FilledButton(
+                  onPressed: bukaKunci, child: const Text('Buka brankas')),
+            ],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Brankas')),
+      body: daftar.isEmpty
+          ? const Center(child: Text('Brankas kosong.'))
+          : GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 2,
+                mainAxisSpacing: 2,
+              ),
+              itemCount: daftar.length,
+              itemBuilder: (context, i) {
+                final item = daftar[i];
+                return GestureDetector(
+                  onTap: () => pilihan(item),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      item['thumb'] == null
+                          ? Container(color: Colors.grey.shade300)
+                          : FutureBuilder<Uint8List>(
+                              future: Gudang.dekripsi(
+                                  File(item['thumb']), pinSesi!),
+                              builder: (context, s) => s.data == null
+                                  ? Container(color: Colors.grey.shade300)
+                                  : Image.memory(s.data!, fit: BoxFit.cover),
+                            ),
+                      if (item['video'] == true)
+                        const Center(
+                          child: Icon(Icons.play_circle_fill,
+                              color: Colors.white, size: 36),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class LihatBrankas extends StatelessWidget {
+  final Map<String, dynamic> item;
+  const LihatBrankas({super.key, required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+          backgroundColor: Colors.black, foregroundColor: Colors.white),
+      body: Center(
+        child: FutureBuilder<Uint8List>(
+          future: Gudang.dekripsi(File(item['path']), pinSesi!),
+          builder: (context, s) => s.data == null
+              ? const CircularProgressIndicator()
+              : Image.memory(s.data!),
+        ),
+      ),
+    );
+  }
+}
+
 // ---------- Recycle bin ----------
 class RecycleBin extends StatefulWidget {
   const RecycleBin({super.key});
@@ -304,7 +621,7 @@ class _RecycleBinState extends State<RecycleBin> {
   }
 
   Future<void> muat() async {
-    final d = await Sampah.baca();
+    final d = await Gudang.bacaIndeks('recycle_bin');
     if (mounted) setState(() => daftar = d.reversed.toList());
   }
 
@@ -326,9 +643,9 @@ class _RecycleBinState extends State<RecycleBin> {
   }
 
   Future<void> hapusDariDaftar(Map<String, dynamic> item) async {
-    final semua = await Sampah.baca();
+    final semua = await Gudang.bacaIndeks('recycle_bin');
     semua.removeWhere((e) => e['path'] == item['path']);
-    await Sampah.tulis(semua);
+    await Gudang.tulisIndeks('recycle_bin', semua);
     muat();
   }
 
@@ -391,4 +708,3 @@ class _RecycleBinState extends State<RecycleBin> {
     );
   }
 }
-
