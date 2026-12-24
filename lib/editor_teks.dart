@@ -353,6 +353,9 @@ static final _font = <TextStyle Function()>[
       (Icons.palette, 'Warna'),
       (Icons.border_color, 'Garis'),
       (Icons.blur_on, 'Bayangan'),
+      (Icons.format_bold, 'Format'),
+      (Icons.format_color_fill, 'Latar'),
+      (Icons.format_line_spacing, 'Spasi'),
     ];
     return Scaffold(
       backgroundColor: Colors.black,
