@@ -245,6 +245,36 @@ static final _font = <TextStyle Function()>[
               max: 14,
               onChanged: (v) => setState(() => l.tebalGaris = v)),
         ]);
+         case 5:
+        return Wrap(spacing: 8, children: [
+          FilterChip(label: const Text('Tebal'), selected: l.tebal, onSelected: (v) => setState(() => l.tebal = v)),
+          FilterChip(label: const Text('Miring'), selected: l.miring, onSelected: (v) => setState(() => l.miring = v)),
+          FilterChip(label: const Text('Garis bawah'), selected: l.garisBawah, onSelected: (v) => setState(() => l.garisBawah = v)),
+          FilterChip(label: const Text('Coret'), selected: l.coret, onSelected: (v) => setState(() => l.coret = v)),
+          ChoiceChip(label: const Text('Kiri'), selected: l.rata == 0, onSelected: (_) => setState(() => l.rata = 0)),
+          ChoiceChip(label: const Text('Tengah'), selected: l.rata == 1, onSelected: (_) => setState(() => l.rata = 1)),
+          ChoiceChip(label: const Text('Kanan'), selected: l.rata == 2, onSelected: (_) => setState(() => l.rata = 2)),
+        ]);
+      case 6:
+        return Column(children: [
+          _barisWarna((w) => l.latar = w),
+          TextButton(onPressed: () => setState(() => l.latar = Colors.transparent), child: const Text('Tanpa latar')),
+          const Text('Lengkung latar'),
+          Slider(value: l.lengkungLatar, min: 0, max: 40, onChanged: (v) => setState(() => l.lengkungLatar = v)),
+          const Text('Jarak latar'),
+          Slider(value: l.jarakLatar, min: 0, max: 40, onChanged: (v) => setState(() => l.jarakLatar = v)),
+          SwitchListTile(title: const Text('Gradasi teks'), value: l.gradasi, onChanged: (v) => setState(() => l.gradasi = v)),
+          if (l.gradasi) _barisWarna((w) => l.warna2 = w),
+          const Text('Opasitas'),
+          Slider(value: l.opasitas, min: 0.1, max: 1, onChanged: (v) => setState(() => l.opasitas = v)),
+        ]);
+      case 7:
+        return Column(children: [
+          const Text('Spasi huruf'),
+          Slider(value: l.spasiHuruf, min: 0, max: 12, onChanged: (v) => setState(() => l.spasiHuruf = v)),
+          const Text('Spasi baris'),
+          Slider(value: l.spasiBaris, min: 0.8, max: 2.5, onChanged: (v) => setState(() => l.spasiBaris = v)),
+        ]);
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('Bayangan'),
@@ -260,11 +290,9 @@ static final _font = <TextStyle Function()>[
     }
   }
 
-  Widget _teksWidget2(LapisanTeks l, double lebar) {
-    final ukuran = lebar * 0.09 * l.skala;
-    final gaya = TextStyle(
-      fontFamily: _font[l.font],
-      fontSize: ukuran,
+  Widget _teksWidget2(LapisanTeks l, bool terpilih) {
+    final gaya = _font[l.font]().copyWith(
+      fontSize: 42 * l.skala,
       height: l.spasiBaris,
       letterSpacing: l.spasiHuruf * l.skala,
       fontWeight: l.tebal ? FontWeight.w900 : FontWeight.w500,
@@ -307,6 +335,7 @@ static final _font = <TextStyle Function()>[
         decoration: BoxDecoration(
           color: l.latar,
           borderRadius: BorderRadius.circular(l.lengkungLatar * l.skala),
+                    border: (terpilih && !_menyimpan) ? Border.all(color: Colors.cyanAccent, width: 1.5) : null,
         ),
         child: isi,
       ),
@@ -375,7 +404,7 @@ static final _font = <TextStyle Function()>[
                             }),
                             child: Transform.rotate(
                                 angle: _lapisan[i].putar,
-                                child: _teksWidget(_lapisan[i], i == _pilih)),
+                                child: _teksWidget2(_lapisan[i], i == _pilih)),
                           ),
                         ),
                       ),
