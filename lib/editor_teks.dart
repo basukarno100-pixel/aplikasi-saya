@@ -1,0 +1,370 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:photo_manager/photo_manager.dart';
+
+class LapisanTeks {
+  String teks = 'Teks';
+  double x = 0.5, y = 0.5, skala = 1, putar = 0;
+  int font = 10;
+  Color warna = Colors.yellow;
+  Color garis = Colors.red;
+  double tebalGaris = 6;
+  bool bayangan = true;
+}
+
+class EditorTeks extends StatefulWidget {
+  final File berkas;
+  const EditorTeks({super.key, required this.berkas});
+  @override
+  State<EditorTeks> createState() => _EditorTeksState();
+}
+
+class _EditorTeksState extends State<EditorTeks> {
+  final _kunci = GlobalKey();
+  final List<LapisanTeks> _lapisan = [LapisanTeks()];
+  int _pilih = 0;
+  int _tab = 0;
+  Size? _ukuranGambar;
+  double _lebarKanvas = 1;
+  bool _menyimpan = false;
+  double _skalaAwal = 1, _putarAwal = 0;
+
+  final _font = <TextStyle Function()>[
+    () => GoogleFonts.roboto(),
+    () => GoogleFonts.poppins(),
+    () => GoogleFonts.bebasNeue(),
+    () => GoogleFonts.oswald(),
+    () => GoogleFonts.playfairDisplay(),
+    () => GoogleFonts.pacifico(),
+    () => GoogleFonts.dancingScript(),
+    () => GoogleFonts.permanentMarker(),
+    () => GoogleFonts.lobster(),
+    () => GoogleFonts.amiri(),
+    () => GoogleFonts.anton(),
+    () => GoogleFonts.luckiestGuy(),
+  ];
+  final _namaFont = [
+    'Roboto', 'Poppins', 'Bebas', 'Oswald', 'Playfair', 'Pacifico',
+    'Dancing', 'Marker', 'Lobster', 'Amiri', 'Anton', 'Luckiest'
+  ];
+  final _warna = [
+    Colors.white, Colors.black, Colors.yellow, Colors.orange,
+    Colors.red, Colors.pink, Colors.purple, Colors.blue,
+    Colors.cyan, Colors.green, Colors.lime, Colors.brown,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.berkas.readAsBytes().then((b) {
+      ui.decodeImageFromList(b, (img) {
+        if (mounted) {
+          setState(() =>
+              _ukuranGambar = Size(img.width.toDouble(), img.height.toDouble()));
+        }
+      });
+    });
+  }
+
+  LapisanTeks? get _aktif =>
+      _lapisan.isEmpty ? null : _lapisan[_pilih.clamp(0, _lapisan.length - 1)];
+
+  Future<void> _editTeks(LapisanTeks l) async {
+    final c = TextEditingController(text: l.teks);
+    final hasil = await showDialog<String>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Tulis teks'),
+        content: TextField(controller: c, autofocus: true, maxLines: 3),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, c.text),
+              child: const Text('OK')),
+        ],
+      ),
+    );
+    if (hasil != null && hasil.trim().isNotEmpty) {
+      setState(() => l.teks = hasil.trim());
+    }
+  }
+
+  Future<void> _simpan() async {
+    setState(() => _menyimpan = true);
+    await WidgetsBinding.instance.endOfFrame;
+    try {
+      final batas =
+          _kunci.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final rasio = (_ukuranGambar?.width ?? _lebarKanvas) / _lebarKanvas;
+      final gambar = await batas.toImage(pixelRatio: rasio.clamp(1, 4));
+      final data = await gambar.toByteData(format: ui.ImageByteFormat.png);
+      final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.png';
+      final sementara =
+          File('${(await getTemporaryDirectory()).path}/$nama');
+      await sementara.writeAsBytes(data!.buffer.asUint8List());
+      await PhotoManager.editor
+          .saveImageWithPath(sementara.path, title: nama);
+      if (await sementara.exists()) await sementara.delete();
+      if (mounted) Navigator.pop(context, true);
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
+
+  Widget _teksWidget(LapisanTeks l, bool terpilih) {
+    final dasar = _font[l.font]().copyWith(fontSize: 42 * l.skala, height: 1.1);
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: terpilih && !_menyimpan
+          ? BoxDecoration(
+              border: Border.all(color: Colors.cyanAccent, width: 1.5))
+          : null,
+      child: Stack(
+        children: [
+          if (l.tebalGaris > 0)
+            Text(l.teks,
+                textAlign: TextAlign.center,
+                style: dasar.copyWith(
+                    foreground: Paint()
+                      ..style = PaintingStyle.stroke
+                      ..strokeWidth = l.tebalGaris * l.skala
+                      ..strokeJoin = StrokeJoin.round
+                      ..color = l.garis)),
+          Text(l.teks,
+              textAlign: TextAlign.center,
+              style: dasar.copyWith(
+                  color: l.warna,
+                  shadows: l.bayangan
+                      ? const [
+                          Shadow(
+                              color: Colors.black54,
+                              offset: Offset(3, 3),
+                              blurRadius: 4)
+                        ]
+                      : null)),
+        ],
+      ),
+    );
+  }
+
+  Widget _barisWarna(void Function(Color) ambil) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: _warna
+            .map((w) => GestureDetector(
+                  onTap: () => setState(() => ambil(w)),
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    margin: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                        color: w,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white54)),
+                  ),
+                ))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _panel() {
+    final l = _aktif;
+    if (l == null) return const Center(child: Text('Tekan + Teks'));
+    switch (_tab) {
+      case 0:
+        final gaya = <(String, void Function())>[
+          ('Kuning Merah', () {
+            l.font = 10; l.warna = Colors.yellow;
+            l.garis = Colors.red; l.tebalGaris = 6; l.bayangan = true;
+          }),
+          ('Putih Hitam', () {
+            l.font = 10; l.warna = Colors.white;
+            l.garis = Colors.black; l.tebalGaris = 6; l.bayangan = false;
+          }),
+          ('Hitam Putih', () {
+            l.font = 2; l.warna = Colors.black;
+            l.garis = Colors.white; l.tebalGaris = 6; l.bayangan = true;
+          }),
+          ('Neon', () {
+            l.font = 11; l.warna = Colors.pinkAccent;
+            l.garis = Colors.cyan; l.tebalGaris = 4; l.bayangan = true;
+          }),
+          ('Emas', () {
+            l.font = 4; l.warna = const Color(0xFFFFD700);
+            l.garis = Colors.brown; l.tebalGaris = 3; l.bayangan = true;
+          }),
+        ];
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: gaya
+                .map((g) => Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: ElevatedButton(
+                          onPressed: () => setState(g.$2),
+                          child: Text(g.$1)),
+                    ))
+                .toList(),
+          ),
+        );
+      case 1:
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: List.generate(
+                _font.length,
+                (i) => Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: ChoiceChip(
+                        label: Text(_namaFont[i], style: _font[i]()),
+                        selected: l.font == i,
+                        onSelected: (_) => setState(() => l.font = i),
+                      ),
+                    )),
+          ),
+        );
+      case 2:
+        return _barisWarna((w) => l.warna = w);
+      case 3:
+        return Column(children: [
+          _barisWarna((w) => l.garis = w),
+          Slider(
+              value: l.tebalGaris,
+              min: 0,
+              max: 14,
+              onChanged: (v) => setState(() => l.tebalGaris = v)),
+        ]);
+      default:
+        return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Text('Bayangan'),
+          Switch(
+              value: l.bayangan,
+              onChanged: (v) => setState(() => l.bayangan = v)),
+          const SizedBox(width: 24),
+          ElevatedButton.icon(
+              onPressed: () => _editTeks(l),
+              icon: const Icon(Icons.edit),
+              label: const Text('Ubah teks')),
+        ]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rasio = _ukuranGambar == null
+        ? 1.0
+        : _ukuranGambar!.width / _ukuranGambar!.height;
+    final tab = [
+      (Icons.auto_awesome, 'Gaya'),
+      (Icons.font_download, 'Font'),
+      (Icons.palette, 'Warna'),
+      (Icons.border_color, 'Garis'),
+      (Icons.blur_on, 'Bayangan'),
+    ];
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: const Text('Edit Teks'),
+        actions: [
+          TextButton(
+              onPressed: _menyimpan ? null : _simpan,
+              child: Text(_menyimpan ? 'Menyimpan...' : 'Simpan')),
+        ],
+      ),
+      body: Column(children: [
+        Expanded(
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: rasio,
+              child: LayoutBuilder(builder: (_, c) {
+                _lebarKanvas = c.maxWidth;
+                return RepaintBoundary(
+                  key: _kunci,
+                  child: Stack(fit: StackFit.expand, children: [
+                    Image.file(widget.berkas, fit: BoxFit.cover),
+                    for (var i = 0; i < _lapisan.length; i++)
+                      Positioned(
+                        left: _lapisan[i].x * c.maxWidth,
+                        top: _lapisan[i].y * c.maxHeight,
+                        child: FractionalTranslation(
+                          translation: const Offset(-0.5, -0.5),
+                          child: GestureDetector(
+                            onTap: () => setState(() => _pilih = i),
+                            onDoubleTap: () {
+                              setState(() => _pilih = i);
+                              _editTeks(_lapisan[i]);
+                            },
+                            onScaleStart: (_) {
+                              _pilih = i;
+                              _skalaAwal = _lapisan[i].skala;
+                              _putarAwal = _lapisan[i].putar;
+                            },
+                            onScaleUpdate: (d) => setState(() {
+                              final l = _lapisan[i];
+                              l.x = (l.x + d.focalPointDelta.dx / c.maxWidth)
+                                  .clamp(0, 1);
+                              l.y = (l.y + d.focalPointDelta.dy / c.maxHeight)
+                                  .clamp(0, 1);
+                              l.skala = (_skalaAwal * d.scale).clamp(0.3, 5);
+                              l.putar = _putarAwal + d.rotation;
+                            }),
+                            child: Transform.rotate(
+                                angle: _lapisan[i].putar,
+                                child: _teksWidget(_lapisan[i], i == _pilih)),
+                          ),
+                        ),
+                      ),
+                  ]),
+                );
+              }),
+            ),
+          ),
+        ),
+        SizedBox(height: 120, child: Center(child: _panel())),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: 'Teks',
+                onPressed: () => setState(() {
+                      _lapisan.add(LapisanTeks());
+                      _pilih = _lapisan.length - 1;
+                    })),
+            for (var i = 0; i < tab.length; i++)
+              InkWell(
+                onTap: () => setState(() => _tab = i),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(tab[i].$1,
+                      color: _tab == i ? Colors.cyanAccent : Colors.white),
+                  Text(tab[i].$2,
+                      style: TextStyle(
+                          fontSize: 11,
+                          color:
+                              _tab == i ? Colors.cyanAccent : Colors.white)),
+                ]),
+              ),
+            IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: _lapisan.isEmpty
+                    ? null
+                    : () => setState(() {
+                          _lapisan.removeAt(_pilih);
+                          _pilih = 0;
+                        })),
+          ],
+        ),
+        const SizedBox(height: 10),
+      ]),
+    );
+  }
+}
