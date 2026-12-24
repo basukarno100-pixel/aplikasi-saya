@@ -394,7 +394,7 @@ static final _font = <TextStyle Function()>[
     }
   }
 
-  Widget _teksWidget2(LapisanTeks l, bool terpilih) {
+  Widget _teksWidget2(LapisanTeks l, bool terpilih, double lebarKanvas) {
     final gaya = _font[l.font]().copyWith(
       fontSize: 42 * l.skala,
       height: l.spasiBaris,
@@ -432,6 +432,8 @@ static final _font = <TextStyle Function()>[
     return Opacity(
       opacity: l.opasitas,
       child: Container(
+        width: l.lebar * lebarKanvas,
+        height: l.tinggi * lebarKanvas,
         padding: EdgeInsets.symmetric(
           horizontal: l.jarakLatar * l.skala,
           vertical: l.jarakLatar * 0.6 * l.skala,
@@ -512,7 +514,7 @@ static final _font = <TextStyle Function()>[
                             }),
                             child: Transform.rotate(
                                 angle: _lapisan[i].putar,
-                                child: _teksWidget2(_lapisan[i], i == _pilih)),
+                                child: _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth)),
                           ),
                         ),
                       ),
