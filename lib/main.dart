@@ -5,9 +5,9 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart' as enc;
 import 'package:flutter/material.dart';
-import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
@@ -436,7 +436,7 @@ class _PratinjauState extends State<Pratinjau> {
   }
 }
 
-// ---------- Edit foto ----------
+// ---------- Edit foto (editor lengkap) ----------
 class EditFoto extends StatefulWidget {
   final File berkas;
   const EditFoto({super.key, required this.berkas});
@@ -445,139 +445,36 @@ class EditFoto extends StatefulWidget {
 }
 
 class _EditFotoState extends State<EditFoto> {
-  img.Image? gambar;
-  bool menyimpan = false;
+  Uint8List? data;
 
   @override
   void initState() {
     super.initState();
-    muat();
-  }
-
-  Future<void> muat() async {
-    final data = await widget.berkas.readAsBytes();
-    var hasil = img.decodeImage(data);
-    if (hasil == null) return;
-    hasil = img.bakeOrientation(hasil);
-    if (hasil.width > 1600) {
-      hasil = img.copyResize(hasil, width: 1600);
-    }
-    if (mounted) setState(() => gambar = hasil);
-  }
-
-  void terapkan(img.Image Function(img.Image) ubah) {
-    if (gambar == null) return;
-    setState(() => gambar = ubah(gambar!));
-  }
-
-  Future<void> tambahTeks() async {
-    final c = TextEditingController();
-    final teks = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tambahkan teks'),
-        content: TextField(controller: c, autofocus: true),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal')),
-          TextButton(
-              onPressed: () => Navigator.pop(context, c.text.trim()),
-              child: const Text('OK')),
-        ],
-      ),
-    );
-    if (teks == null || teks.isEmpty || gambar == null) return;
-    terapkan((g) {
-      img.drawString(g, teks,
-          font: img.arial48,
-          x: 24,
-          y: g.height - 72,
-          color: img.ColorRgb8(255, 255, 255));
-      return g;
+    widget.berkas.readAsBytes().then((d) {
+      if (mounted) setState(() => data = d);
     });
   }
 
-  Future<void> simpan() async {
-    if (gambar == null || menyimpan) return;
-    setState(() => menyimpan = true);
-    final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.jpg';
-    final sementara =
-        File('${(await getTemporaryDirectory()).path}/$nama');
-    await sementara.writeAsBytes(img.encodeJpg(gambar!, quality: 92));
-    await PhotoManager.editor.saveImageWithPath(sementara.path, title: nama);
-    if (await sementara.exists()) await sementara.delete();
-    if (mounted) Navigator.pop(context, true);
-  }
-
-  Widget tombol(IconData ikon, String label, VoidCallback aksi) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton.filledTonal(onPressed: aksi, icon: Icon(ikon)),
-            Text(label, style: const TextStyle(fontSize: 11)),
-          ],
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Foto'),
-        actions: [
-          TextButton(
-            onPressed: menyimpan ? null : simpan,
-            child: Text(menyimpan ? 'Menyimpan...' : 'Simpan'),
-          ),
-        ],
+    if (data == null) {
+      return const Scaffold(
+          body: Center(child: CircularProgressIndicator()));
+    }
+    return ProImageEditor.memory(
+      data!,
+      callbacks: ProImageEditorCallbacks(
+        onImageEditingComplete: (Uint8List hasil) async {
+          final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.jpg';
+          final sementara =
+              File('${(await getTemporaryDirectory()).path}/$nama');
+          await sementara.writeAsBytes(hasil);
+          await PhotoManager.editor
+              .saveImageWithPath(sementara.path, title: nama);
+          if (await sementara.exists()) await sementara.delete();
+          if (mounted) Navigator.pop(context, true);
+        },
       ),
-      body: gambar == null
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: Image.memory(
-                    Uint8List.fromList(img.encodeJpg(gambar!)),
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      tombol(Icons.rotate_right, 'Putar',
-                          () => terapkan((g) => img.copyRotate(g, angle: 90))),
-                      tombol(Icons.flip, 'Balik',
-                          () => terapkan((g) => img.flipHorizontal(g))),
-                      tombol(Icons.crop_square, 'Potong 1:1',
-                          () => terapkan((g) {
-                                final s =
-                                    g.width < g.height ? g.width : g.height;
-                                return img.copyCrop(g,
-                                    x: (g.width - s) ~/ 2,
-                                    y: (g.height - s) ~/ 2,
-                                    width: s,
-                                    height: s);
-                              })),
-                      tombol(Icons.brightness_6, 'Cerah',
-                          () => terapkan(
-                              (g) => img.adjustColor(g, brightness: 1.1))),
-                      tombol(Icons.brightness_4, 'Gelap',
-                          () => terapkan(
-                              (g) => img.adjustColor(g, brightness: 0.9))),
-                      tombol(Icons.contrast, 'Kontras',
-                          () => terapkan(
-                              (g) => img.adjustColor(g, contrast: 1.1))),
-                      tombol(Icons.filter_b_and_w, 'Hitam Putih',
-                          () => terapkan((g) => img.grayscale(g))),
-                      tombol(Icons.text_fields, 'Teks', tambahTeks),
-                    ],
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }
