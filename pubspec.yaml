@@ -14,6 +14,8 @@ dependencies:
   path_provider: any
   video_player: any
   shared_preferences: any
+  crypto: any
+  encrypt: any
 
 flutter:
   uses-material-design: true
