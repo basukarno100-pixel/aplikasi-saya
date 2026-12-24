@@ -25,4 +25,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: aplikasi-apk
-          path: build/app/outputs/flutter-apk/app-release.app
+          path: "**/app-release.apk"
