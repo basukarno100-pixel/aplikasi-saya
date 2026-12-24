@@ -22,6 +22,26 @@ jobs:
           rm -rf temp_app
           sed -i 's|<application|<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's#android:windowSoftInputMode="adjustResize"#android:windowSoftInputMode="stateVisible|adjustResize"#' android/app/src/main/AndroidManifest.xml
+                - name: Unduh font
+        run: |
+          mkdir -p assets/fonts
+          python3 - <<'PY'
+          import urllib.request, re
+          fams = "Poppins,Montserrat,Oswald,Anton,Playfair Display,Bebas Neue,Pacifico,Dancing Script,Caveat,Lobster,Righteous,Alfa Slab One,Archivo Black,Inter,Roboto,Open Sans,Lato,Raleway,Nunito,Quicksand,Comfortaa,Fredoka,Bangers,Luckiest Guy,Permanent Marker,Amatic SC,Satisfy,Great Vibes,Cinzel,Merriweather,Amiri,Scheherazade New,Cairo,Tajawal,Almarai,Aref Ruqaa,Lateef,Reem Kufi".split(",")
+          for f in fams:
+              for w, suf in [(400, ""), (700, "-Bold")]:
+                  url = "https://fonts.googleapis.com/css?family=" + f.replace(" ", "+") + ":" + str(w)
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 4.0)"})
+                      css = urllib.request.urlopen(req).read().decode()
+                      m = re.search(r"url\((https://[^)]+\.ttf)\)", css)
+                      if m:
+                          urllib.request.urlretrieve(m.group(1), "assets/fonts/" + f.replace(" ", "") + suf + ".ttf")
+                          print(f, w, "ok")
+                  except Exception as e:
+                      print(f, w, "lewat", e)
+          PY
+          ls -lh assets/fonts
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
