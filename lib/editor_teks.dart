@@ -323,6 +323,43 @@ static final _font = <TextStyle Function()>[
           onPressed: () => setState(() => l.putar = 0),
           child: const Text('Luruskan'),
         ),
+                  Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: () => setState(() {
+                _lapisan.insert(_pilih + 1, l.salin());
+                _pilih++;
+              }),
+              icon: const Icon(Icons.copy),
+              label: const Text('Duplikat'),
+            ),
+            TextButton.icon(
+              onPressed: _pilih >= _lapisan.length - 1
+                  ? null
+                  : () => setState(() {
+                        final t = _lapisan[_pilih];
+                        _lapisan[_pilih] = _lapisan[_pilih + 1];
+                        _lapisan[_pilih + 1] = t;
+                        _pilih++;
+                      }),
+              icon: const Icon(Icons.arrow_upward),
+              label: const Text('Ke depan'),
+            ),
+            TextButton.icon(
+              onPressed: _pilih <= 0
+                  ? null
+                  : () => setState(() {
+                        final t = _lapisan[_pilih];
+                        _lapisan[_pilih] = _lapisan[_pilih - 1];
+                        _lapisan[_pilih - 1] = t;
+                        _pilih--;
+                      }),
+              icon: const Icon(Icons.arrow_downward),
+              label: const Text('Ke belakang'),
+            ),
+          ],
+        ),
       ]);
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
