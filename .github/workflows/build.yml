@@ -22,7 +22,7 @@ jobs:
           rm -rf temp_app
           sed -i 's|<application|<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's#android:windowSoftInputMode="adjustResize"#android:windowSoftInputMode="stateVisible|adjustResize"#' android/app/src/main/AndroidManifest.xml
-                - name: Unduh font
+      - name: Unduh font
         run: |
           mkdir -p assets/fonts
           python3 - <<'PY'
