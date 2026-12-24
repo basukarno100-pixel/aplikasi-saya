@@ -507,6 +507,7 @@ static final _font = <TextStyle Function()>[
                         child: FractionalTranslation(
                           translation: const Offset(-0.5, -0.5),
                           child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () => setState(() => _pilih = i),
                             onDoubleTap: () {
                               setState(() => _pilih = i);
