@@ -528,7 +528,10 @@ static final _font = <TextStyle Function()>[
                             }),
                             child: Transform.rotate(
                                 angle: _lapisan[i].putar,
-                                child: _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth)),
+                            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
                           ),
                         ),
                       ),
