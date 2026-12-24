@@ -532,6 +532,47 @@ static final _font = <TextStyle Function()>[
               clipBehavior: Clip.none,
               children: [
                 _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
+                        if (i == _pilih && !_menyimpan) ...[
+                  Positioned(
+                    left: -14,
+                    top: -14,
+                    child: _tombolKecil(Icons.close, () {
+                      setState(() {
+                        _lapisan.removeAt(i);
+                        if (_pilih >= _lapisan.length) {
+                          _pilih = _lapisan.length - 1;
+                        }
+                      });
+                    }),
+                  ),
+                  Positioned(
+                    right: -14,
+                    top: -14,
+                    child: _tombolKecil(Icons.content_copy, () {
+                      setState(() {
+                        _lapisan.insert(i + 1, _lapisan[i].salin());
+                        _pilih = i + 1;
+                      });
+                    }),
+                  ),
+                  Positioned(
+                    left: -14,
+                    bottom: -14,
+                    child: _tombolKecil(Icons.keyboard, () {
+                      setState(() => _pilih = i);
+                      _editTeks(_lapisan[i]);
+                    }),
+                  ),
+                  Positioned(
+                    right: -14,
+                    bottom: -14,
+                    child: _tombolKecil(Icons.rotate_right, () {
+                      setState(() => _lapisan[i].putar += 0.2618);
+                    }),
+                  ),
+                ],
+              ],
+            ),
                           ),
                         ),
                       ),
