@@ -19,6 +19,7 @@ class LapisanTeks {
   bool garisBawah = false, coret = false;
   int rata = 1;
   double spasiHuruf = 0, spasiBaris = 1.2;
+  double lebar = 0.8, tinggi = 0.2;
   Color latar = Colors.transparent;
   double lengkungLatar = 8, jarakLatar = 8;
   bool gradasi = false;
@@ -42,6 +43,8 @@ class LapisanTeks {
     ..rata = rata
     ..spasiHuruf = spasiHuruf
     ..spasiBaris = spasiBaris
+    ..lebar = lebar
+    ..tinggi = tinggi
     ..latar = latar
     ..lengkungLatar = lengkungLatar
     ..jarakLatar = jarakLatar
