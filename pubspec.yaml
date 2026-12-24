@@ -16,6 +16,7 @@ dependencies:
   shared_preferences: any
   crypto: any
   encrypt: any
+  image: any
 
 flutter:
   uses-material-design: true
