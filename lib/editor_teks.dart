@@ -432,8 +432,7 @@ static final _font = <TextStyle Function()>[
     return Opacity(
       opacity: l.opasitas,
       child: Container(
-        width: l.lebar * lebarKanvas,
-        height: l.tinggi * lebarKanvas,
+        width: l.lebar * lebarKanvas * l.skala,
         padding: EdgeInsets.symmetric(
           horizontal: l.jarakLatar * l.skala,
           vertical: l.jarakLatar * 0.6 * l.skala,
