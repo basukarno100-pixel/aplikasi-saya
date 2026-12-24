@@ -464,6 +464,22 @@ class _EditFotoState extends State<EditFoto> {
     }
     return ProImageEditor.memory(
       data!,
+                configs: ProImageEditorConfigs(
+        textEditorConfigs: TextEditorConfigs(
+          customTextStyles: [
+            GoogleFonts.roboto(),
+            GoogleFonts.poppins(),
+            GoogleFonts.bebasNeue(),
+            GoogleFonts.oswald(),
+            GoogleFonts.playfairDisplay(),
+            GoogleFonts.pacifico(),
+            GoogleFonts.dancingScript(),
+            GoogleFonts.permanentMarker(),
+            GoogleFonts.lobster(),
+            GoogleFonts.amiri(),
+          ],
+        ),
+      ),
       callbacks: ProImageEditorCallbacks(
         onImageEditingComplete: (Uint8List hasil) async {
           final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.jpg';
