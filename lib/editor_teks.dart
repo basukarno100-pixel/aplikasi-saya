@@ -300,7 +300,6 @@ static final _font = <TextStyle Function()>[
           child: const Text('Luruskan'),
         ),
       ]);
-        ]);
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('Bayangan'),
