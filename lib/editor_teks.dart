@@ -17,8 +17,8 @@ class LapisanTeks {
 }
 
 class EditorTeks extends StatefulWidget {
-  final File berkas;
-  const EditorTeks({super.key, required this.berkas});
+  final Uint8List data;
+  const EditorTeks({super.key, required this.data});
   @override
   State<EditorTeks> createState() => _EditorTeksState();
 }
