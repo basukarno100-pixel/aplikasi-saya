@@ -122,7 +122,11 @@ static final _font = <TextStyle Function()>[
 
   Widget _teksWidget(LapisanTeks l, bool terpilih) {
     final dasar = _font[l.font]().copyWith(fontSize: 42 * l.skala, height: 1.1);
-    return Container(
+    return Opacity(
+  opacity: l.opasitas,
+  child: Transform.rotate(
+    angle: l.putar,
+    child: Container(
       padding: const EdgeInsets.all(6),
       decoration: terpilih && !_menyimpan
           ? BoxDecoration(
@@ -153,7 +157,7 @@ static final _font = <TextStyle Function()>[
                       : null)),
         ],
       ),
-    );
+    )));
   }
 
   Widget _barisWarna(void Function(Color) ambil) {
@@ -275,6 +279,28 @@ static final _font = <TextStyle Function()>[
           const Text('Spasi baris'),
           Slider(value: l.spasiBaris, min: 0.8, max: 2.5, onChanged: (v) => setState(() => l.spasiBaris = v)),
         ]);
+       case 8:
+        return Column(children: [
+        const Text('Putar'),
+        Slider(
+          value: l.putar,
+          min: -3.14,
+          max: 3.14,
+          onChanged: (v) => setState(() => l.putar = v),
+        ),
+        const Text('Transparansi teks'),
+        Slider(
+          value: l.opasitas,
+          min: 0.1,
+          max: 1,
+          onChanged: (v) => setState(() => l.opasitas = v),
+        ),
+        TextButton(
+          onPressed: () => setState(() => l.putar = 0),
+          child: const Text('Luruskan'),
+        ),
+      ]);
+        ]);
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('Bayangan'),
@@ -356,6 +382,7 @@ static final _font = <TextStyle Function()>[
       (Icons.format_bold, 'Format'),
       (Icons.format_color_fill, 'Latar'),
       (Icons.format_line_spacing, 'Spasi'),
+      (Icons.open_with, 'Posisi'),
     ];
     return Scaffold(
       backgroundColor: Colors.black,
