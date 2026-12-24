@@ -24,6 +24,30 @@ class LapisanTeks {
   bool gradasi = false;
   Color warna2 = Colors.pink;
   double opasitas = 1;
+    LapisanTeks salin() => LapisanTeks()
+    ..teks = teks
+    ..x = (x + 0.03).clamp(0.0, 1.0)
+    ..y = (y + 0.03).clamp(0.0, 1.0)
+    ..skala = skala
+    ..putar = putar
+    ..font = font
+    ..warna = warna
+    ..garis = garis
+    ..tebalGaris = tebalGaris
+    ..bayangan = bayangan
+    ..tebal = tebal
+    ..miring = miring
+    ..garisBawah = garisBawah
+    ..coret = coret
+    ..rata = rata
+    ..spasiHuruf = spasiHuruf
+    ..spasiBaris = spasiBaris
+    ..latar = latar
+    ..lengkungLatar = lengkungLatar
+    ..jarakLatar = jarakLatar
+    ..gradasi = gradasi
+    ..warna2 = warna2
+    ..opasitas = opasitas;
 }
 
 class EditorTeks extends StatefulWidget {
