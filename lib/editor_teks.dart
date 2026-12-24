@@ -394,7 +394,22 @@ static final _font = <TextStyle Function()>[
     }
   }
 
-  Widget _teksWidget2(LapisanTeks l, bool terpilih, double lebarKanvas) {
+  Widget _tombolKecil(IconData ikon, VoidCallback aksi) {
+    return GestureDetector(
+      onTap: aksi,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 4)],
+        ),
+        child: Icon(ikon, size: 16, color: Colors.black87),
+      ),
+    );
+  }
+    Widget _teksWidget2(LapisanTeks l, bool terpilih, double lebarKanvas) {
     final gaya = _font[l.font]().copyWith(
       fontSize: 42 * l.skala,
       height: l.spasiBaris,
