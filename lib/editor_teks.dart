@@ -529,21 +529,16 @@ static final _font = <TextStyle Function()>[
                             }),
                             child: Transform.rotate(
                                 angle: _lapisan[i].putar,
-                            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                                Positioned(
-                  left: -28,
-                  right: -28,
-                  top: -28,
-                  bottom: -28,
-                  child: Container(color: Colors.transparent),
-                ),
-                _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
+                            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
                         if (i == _pilih && !_menyimpan) ...[
                   Positioned(
-                    left: -14,
-                    top: -14,
+                    left: 14,
+                    top: 14,
                     child: _tombolKecil(Icons.close, () {
                       setState(() {
                         _lapisan.removeAt(i);
@@ -554,8 +549,8 @@ static final _font = <TextStyle Function()>[
                     }),
                   ),
                   Positioned(
-                    right: -14,
-                    top: -14,
+                    right: 14,
+                    top: 14,
                     child: _tombolKecil(Icons.content_copy, () {
                       setState(() {
                         _lapisan.insert(i + 1, _lapisan[i].salin());
@@ -564,16 +559,16 @@ static final _font = <TextStyle Function()>[
                     }),
                   ),
                   Positioned(
-                    left: -14,
-                    bottom: -14,
+                    left: 14,
+                    bottom: 14,
                     child: _tombolKecil(Icons.keyboard, () {
                       setState(() => _pilih = i);
                       _editTeks(_lapisan[i]);
                     }),
                   ),
                   Positioned(
-                    right: -14,
-                    bottom: -14,
+                    right: 14,
+                    bottom: 14,
                     child: _tombolKecil(Icons.rotate_right, () {
                       setState(() => _lapisan[i].putar += 0.2618);
                     }),
@@ -585,6 +580,7 @@ static final _font = <TextStyle Function()>[
                           ),
                         ),
                       ),
+                    ),
                   ]),
                 );
               }),
