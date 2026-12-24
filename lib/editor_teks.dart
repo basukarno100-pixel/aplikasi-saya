@@ -60,14 +60,12 @@ class _EditorTeksState extends State<EditorTeks> {
   @override
   void initState() {
     super.initState();
-    widget.berkas.readAsBytes().then((b) {
-      ui.decodeImageFromList(b, (img) {
+      ui.decodeImageFromList(widget.data, (img) {
         if (mounted) {
           setState(() =>
               _ukuranGambar = Size(img.width.toDouble(), img.height.toDouble()));
         }
       });
-    });
   }
 
   LapisanTeks? get _aktif =>
@@ -290,7 +288,7 @@ class _EditorTeksState extends State<EditorTeks> {
                 return RepaintBoundary(
                   key: _kunci,
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.file(widget.berkas, fit: BoxFit.cover),
+                    Image.memory(widget.data, fit: BoxFit.cover),
                     for (var i = 0; i < _lapisan.length; i++)
                       Positioned(
                         left: _lapisan[i].x * c.maxWidth,
