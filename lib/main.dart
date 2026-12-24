@@ -465,7 +465,7 @@ class _EditFotoState extends State<EditFoto> {
     return ProImageEditor.memory(
       data!,
                 configs: ProImageEditorConfigs(
-        textEditorConfigs: TextEditorConfigs(
+        textEditor: TextEditorConfigs(
           customTextStyles: [
             GoogleFonts.roboto(),
             GoogleFonts.poppins(),
