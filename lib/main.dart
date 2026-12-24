@@ -463,7 +463,8 @@ class _EditFotoState extends State<EditFoto> {
       return const Scaffold(
           body: Center(child: CircularProgressIndicator()));
     }
-    return ProImageEditor.memory(
+    return EditorTeks(data: data!);
+        return ProImageEditor.memory(
       data!,
                 configs: ProImageEditorConfigs(
         textEditor: TextEditorConfigs(
