@@ -304,7 +304,7 @@ static final _font = <TextStyle Function()>[
           Slider(value: l.spasiBaris, min: 0.8, max: 2.5, onChanged: (v) => setState(() => l.spasiBaris = v)),
         ]);
        case 8:
-        return Column(children: [
+      return SingleChildScrollView(child: Column(children: [
         const Text('Putar'),
         Slider(
           value: l.putar,
@@ -360,7 +360,7 @@ static final _font = <TextStyle Function()>[
             ),
           ],
         ),
-      ]);
+      ]));
       default:
         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Text('Bayangan'),
