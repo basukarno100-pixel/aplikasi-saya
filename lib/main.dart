@@ -11,6 +11,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+import 'editor_teks.dart';
 
 String? pinSesi;
 
