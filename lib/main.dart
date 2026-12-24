@@ -40,7 +40,7 @@ class _GaleriState extends State<Galeri> {
       setState(() => pesan = 'Tidak ada foto atau video.');
       return;
     }
-    final daftar = await album.first.getAssetListPaged(page: 0, size: 300);
+    final daftar = await album.first.getAssetListPaged(page: 0, size: 5000);
     setState(() {
       aset = daftar;
       pesan = '';
