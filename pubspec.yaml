@@ -17,6 +17,7 @@ dependencies:
   crypto: any
   encrypt: any
   image: any
+  pro_image_editor: any
 
 flutter:
   uses-material-design: true
