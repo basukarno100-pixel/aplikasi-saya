@@ -1,6 +1,3 @@
-Tahap 3: *brankas*. Kita buat PIN dulu, sidik jari menyusul setelah ini terbukti jalan, karena sidik jari butuh ubahan di file Android juga.
-
-Cara kerjanya:
 
 import 'dart:convert';
 import 'dart:io';
