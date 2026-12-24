@@ -396,7 +396,7 @@ static final _font = <TextStyle Function()>[
 
   Widget _tombolKecil(IconData ikon, VoidCallback aksi) {
     return GestureDetector(
-      onTap: aksi,
+      onTapDown: (_) => aksi(),
       child: Container(
         width: 28,
         height: 28,
