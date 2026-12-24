@@ -466,6 +466,8 @@ class _EditFotoState extends State<EditFoto> {
       data!,
                 configs: ProImageEditorConfigs(
         textEditor: TextEditorConfigs(
+                        initialBackgroundColorMode: LayerBackgroundMode.onlyColor,
+          initFontSize: 24,
           customTextStyles: [
             GoogleFonts.roboto(),
             GoogleFonts.poppins(),
