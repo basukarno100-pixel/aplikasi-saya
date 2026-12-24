@@ -531,6 +531,13 @@ static final _font = <TextStyle Function()>[
                             child: Stack(
               clipBehavior: Clip.none,
               children: [
+                                Positioned(
+                  left: -28,
+                  right: -28,
+                  top: -28,
+                  bottom: -28,
+                  child: Container(color: Colors.transparent),
+                ),
                 _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
                         if (i == _pilih && !_menyimpan) ...[
                   Positioned(
