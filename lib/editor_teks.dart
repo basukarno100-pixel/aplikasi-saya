@@ -34,7 +34,7 @@ class _EditorTeksState extends State<EditorTeks> {
   bool _menyimpan = false;
   double _skalaAwal = 1, _putarAwal = 0;
 
-final _namaFont = [
+static const _namaFont = [
   'Roboto', 'Poppins', 'Bebas Neue', 'Oswald', 'Playfair Display',
   'Pacifico', 'Dancing Script', 'Permanent Marker', 'Lobster', 'Amiri',
   'Anton', 'Luckiest Guy', 'Montserrat', 'Caveat', 'Righteous',
@@ -44,7 +44,7 @@ final _namaFont = [
   'Scheherazade New', 'Cairo', 'Tajawal', 'Almarai', 'Aref Ruqaa',
   'Lateef', 'Reem Kufi',
 ];
-final _font = <TextStyle Function()>[
+static final _font = <TextStyle Function()>[
   for (final n in _namaFont) () => TextStyle(fontFamily: n),
 ];
   final _warna = [
