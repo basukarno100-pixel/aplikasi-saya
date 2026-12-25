@@ -28,17 +28,6 @@ Future<Directory?> folderSd() async {
   }
   return null;
 }
-  try {
-    for (final e in Directory('/storage').listSync()) {
-      final nama = e.path.split('/').last;
-            if (nama.contains('-')) {
-        return Directory(
-            '/storage/$nama/Android/${bagian[1]}/Pictures/Editanku');
-      }
-    }
-  } catch (e) { errorTerakhir = '$e'; }
-  return null;
-}
 
 String? errorTerakhir;
 Future<bool> adaSdCard() async => await folderSd() != null;
