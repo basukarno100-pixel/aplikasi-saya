@@ -44,6 +44,7 @@ class LapisanTeks {
     ..rata = rata
     ..spasiHuruf = spasiHuruf
     ..spasiBaris = spasiBaris
+    ..lengkung = lengkung
     ..lebar = lebar
     ..tinggi = tinggi
     ..latar = latar
