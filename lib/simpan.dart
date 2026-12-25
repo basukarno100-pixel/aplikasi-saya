@@ -82,7 +82,7 @@ Future<void> dialogSimpan(BuildContext context) async {
               value: true,
               groupValue: sd,
               title: const Text('Kartu SD'),
-              subtitle: Text(ada ? 'Folder Editanku di SD' : (errorTerakhir?? 'SD tidak terdeteksi'))),
+              subtitle: Text(ada ? 'Folder Editanku di SD' : (errorTerakhir?? 'SD tidak terdeteksi')),
               onChanged: ada
                   ? (v) async {
                       await setKeSdCard(true);
