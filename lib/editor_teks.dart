@@ -102,7 +102,7 @@ if (ok) {
   Navigator.pop(context, true);
 } else {
   ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Kartu SD tidak ditemukan')),
+SnackBar(content: Text('Gagal: $errorTerakhir'), duration: Duration(seconds: 10)),
   );
 }
     } finally {
