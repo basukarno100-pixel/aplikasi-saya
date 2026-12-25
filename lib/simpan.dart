@@ -25,7 +25,7 @@ Future<Directory?> folderSd() async {
       }
     }
         for (final e in Directory('/storage').listSync()) {
-      if (!e.path.contains('emulated') && !e.path.endsWith('self')) {
+      if (e.path.contains('_')) {
         final f = Directory('${e.path}/PictMemeEditan');
         await f.create(recursive: true);
         return f;
