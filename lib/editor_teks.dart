@@ -570,8 +570,14 @@ static final _font = <TextStyle Function()>[
                   Positioned(
                     right: 14,
                     bottom: 14,
-                    child: _tombolKecil(Icons.rotate_right, () {
-                      setState(() => _lapisan[i].putar += 0.2618);
+                    child: GestureDetector(
+  behavior: HitTestBehavior.opaque,
+  onPanUpdate: (d) {
+    setState(() => _lapisan[i].putar +=
+        (d.delta.dy - d.delta.dx) * 0.01);
+  },
+  child: _tombolKecil(Icons.rotate_right, () {}),
+),
                     }),
                   ),
                 ],
