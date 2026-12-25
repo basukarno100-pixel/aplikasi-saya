@@ -6,58 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'dart:typed_data';
-
-class LapisanTeks {
-  String teks = 'Teks';
-  double x = 0.5, y = 0.5, skala = 1, putar = 0, lengkung = 0;
-  int font = 10;
-  Color warna = Colors.yellow;
-  Color garis = Colors.red;
-  double tebalGaris = 6;
-  bool bayangan = true;
-    bool tebal = false, miring = false;
-  bool garisBawah = false, coret = false;
-  int rata = 1;
-  double spasiHuruf = 0, spasiBaris = 1.2;
-  double lebar = 0.8, tinggi = 0.2;
-  Color latar = Colors.transparent;
-  double lengkungLatar = 8, jarakLatar = 8;
-  bool gradasi = false;
-  Color warna2 = Colors.pink;
-  double opasitas = 1;
-  double dalam3d = 0;
-  Color warna3d = Colors.black;
-    LapisanTeks salin() => LapisanTeks()
-    ..teks = teks
-    ..x = (x + 0.03).clamp(0.0, 1.0)
-    ..y = (y + 0.03).clamp(0.0, 1.0)
-    ..skala = skala
-    ..putar = putar
-    ..lengkung = lengkung
-    ..font = font
-    ..warna = warna
-    ..garis = garis
-    ..tebalGaris = tebalGaris
-    ..bayangan = bayangan
-    ..tebal = tebal
-    ..miring = miring
-    ..garisBawah = garisBawah
-    ..coret = coret
-    ..rata = rata
-    ..spasiHuruf = spasiHuruf
-    ..spasiBaris = spasiBaris
-    ..lengkung = lengkung
-    ..lebar = lebar
-    ..tinggi = tinggi
-    ..latar = latar
-    ..lengkungLatar = lengkungLatar
-    ..jarakLatar = jarakLatar
-    ..gradasi = gradasi
-    ..warna2 = warna2
-    ..opasitas = opasitas
-    ..dalam3d = dalam3d
-    ..warna3d = warna3d;
-}
+import 'lapisan_teks.dart';
 
 class EditorTeks extends StatefulWidget {
   final Uint8List data;
