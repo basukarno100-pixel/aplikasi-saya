@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'model_teks.dart';
+import 'lapisan_teks.dart';
 
-final daftarFont = <TextStyle Function({TextStyle? textStyle, Color? color, double? fontSize, FontWeight? fontWeight, FontStyle? fontStyle, double? letterSpacing, double? height, TextDecoration? decoration, Color? decorationColor, List<Shadow>? shadows})>[
+final daftarFont = [
   GoogleFonts.roboto, GoogleFonts.poppins, GoogleFonts.bebasNeue,
   GoogleFonts.oswald, GoogleFonts.playfairDisplay, GoogleFonts.pacifico,
   GoogleFonts.dancingScript, GoogleFonts.permanentMarker, GoogleFonts.lobster,
@@ -33,17 +33,18 @@ Widget widgetTeks(LapisanTeks l, double lebarKanvas,
     ]),
     decorationColor: l.warna,
     shadows: l.bayangan
-        ? [Shadow(color: l.warnaBayangan, blurRadius: l.blurBayangan * l.skala,
-            offset: Offset(l.geserBayangan * l.skala, l.geserBayangan * l.skala))]
+        ? [Shadow(color: Colors.black54, blurRadius: 4 * l.skala,
+            offset: Offset(2 * l.skala, 2 * l.skala))]
         : null,
   );
   final gaya = dasar.copyWith(color: l.warna);
+  final rata = [TextAlign.left, TextAlign.center, TextAlign.right][l.rata];
 
   Widget buatTeks(TextStyle s) {
     if (l.lengkung.abs() < 0.05) {
-      return Text(l.isi, textAlign: l.rata, style: s);
+      return Text(l.teks, textAlign: rata, style: s);
     }
-    final huruf = l.isi.split('');
+    final huruf = l.teks.split('');
     final tengah = (huruf.length - 1) / 2;
     return Wrap(
       alignment: WrapAlignment.center,
@@ -63,12 +64,17 @@ Widget widgetTeks(LapisanTeks l, double lebarKanvas,
 
   Widget isi = Stack(
     children: [
-      if (l.garisTepi > 0)
+      for (int i = l.dalam3d.round(); i >= 1; i--)
+        Transform.translate(
+          offset: Offset(i * l.skala, i * l.skala),
+          child: buatTeks(dasar.copyWith(color: l.warna3d)),
+        ),
+      if (l.tebalGaris > 0)
         buatTeks(dasar.copyWith(
           foreground: Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = l.garisTepi * l.skala
-            ..color = l.warnaTepi,
+            ..strokeWidth = l.tebalGaris * l.skala
+            ..color = l.garis,
         )),
       buatTeks(gaya),
     ],
