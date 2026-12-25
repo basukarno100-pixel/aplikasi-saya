@@ -25,7 +25,7 @@ Future<Directory?> folderSd() async {
       }
     }
         for (final e in Directory('/storage').listSync()) {
-      if (e.path.contains('_')) {
+      if (e.path.contains('-')) {
         final f = Directory('${e.path}/PictMemeEditan');
         await f.create(recursive: true);
         return f;
