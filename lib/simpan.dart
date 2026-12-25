@@ -22,7 +22,7 @@ Future<Directory?> folderSd() async {
   try {
     for (final e in Directory('/storage').listSync()) {
       final nama = e.path.split('/').last;
-      if (nama != 'emulated' && nama != 'self') {
+            if (nama.contains('-')) {
         return Directory(
             '/storage/$nama/Android/${bagian[1]}/Pictures/Editanku');
       }
