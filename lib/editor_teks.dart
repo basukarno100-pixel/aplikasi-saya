@@ -549,7 +549,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(28),
-                  child: widgetTeks(_lapisan[i], c.maxWidth), terpilih: i == _pilih, tampilBingkai: !_menyimpan),
+                  child: widgetTeks(_lapisan[i], c.maxWidth, terpilih: i == _pilih, tampilBingkai: !_menyimpan),
                 ),
                         if (i == _pilih && !_menyimpan) ...[
                   Positioned(
