@@ -309,7 +309,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
           ChoiceChip(label: const Text('Kanan'), selected: l.rata == 2, onSelected: (_) => setState(() => l.rata = 2)),
         ]);
       case 6:
-        return Column(children: [
+        return SingleChildScrollView(child: Column(children: [
           _barisWarna((w) => l.latar = w),
           TextButton(onPressed: () => setState(() => l.latar = Colors.transparent), child: const Text('Tanpa latar')),
           const Text('Lengkung latar'),
@@ -320,7 +320,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
           if (l.gradasi) _barisWarna((w) => l.warna2 = w),
           const Text('Opasitas'),
           Slider(value: l.opasitas, min: 0.1, max: 1, onChanged: (v) => setState(() => l.opasitas = v)),
-        ]);
+        ]));
       case 7:
         return SingleChildScrollView(child: Column(children: [
           const Text('Spasi huruf'),
