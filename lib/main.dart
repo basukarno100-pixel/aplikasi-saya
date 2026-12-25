@@ -204,6 +204,7 @@ class Galeri extends StatefulWidget {
 
 class _GaleriState extends State<Galeri> {
   List<AssetEntity> aset = [];
+  int tab = 0
   String pesan = 'Memuat...';
 
   @override
@@ -240,9 +241,32 @@ class _GaleriState extends State<Galeri> {
 
   @override
   Widget build(BuildContext context) {
+        final tampil = aset.where((a) {
+  if (tab == 1) return a.type == AssetType.image;
+  if (tab == 2) return a.type == AssetType.video;
+  if (tab == 3) {
+    return (a.title ?? '').startsWith('edit_');
+  }
+  return true;
+}).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Galeri Saya')),
-      body: aset.isEmpty
+          bottomNavigationBar: NavigationBar(
+  selectedIndex: tab,
+  onDestinationSelected: (i) =>
+      setState(() => tab = i),
+  destinations: const [
+    NavigationDestination(
+        icon: Icon(Icons.grid_view), label: 'SEMUA'),
+    NavigationDestination(
+        icon: Icon(Icons.photo), label: 'FOTO'),
+    NavigationDestination(
+        icon: Icon(Icons.videocam), label: 'VIDEO'),
+    NavigationDestination(
+        icon: Icon(Icons.edit), label: 'EDITANKU'),
+  ],
+),
+      body: tampil.isEmpty
           ? Center(child: Text(pesan))
           : GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -250,9 +274,9 @@ class _GaleriState extends State<Galeri> {
                 crossAxisSpacing: 2,
                 mainAxisSpacing: 2,
               ),
-              itemCount: aset.length,
+              itemCount: tampil.length,
               itemBuilder: (context, i) {
-                final a = aset[i];
+                final a = tampil[i];
                 return GestureDetector(
                   onTap: () async {
                     final berubah = await Navigator.push<bool>(
