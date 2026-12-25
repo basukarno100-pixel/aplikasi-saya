@@ -583,6 +583,7 @@ static final _font = <TextStyle Function()>[
                 ],
               ],
             ),
+                              ),
                             ),
                           ),
                         ),
