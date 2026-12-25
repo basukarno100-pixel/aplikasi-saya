@@ -415,7 +415,7 @@ static final _font = <TextStyle Function()>[
         ),
         child: Icon(ikon, size: 20, color: Colors.black87),
       ),
-    )));
+    ));
   }
     Widget _teksWidget2(LapisanTeks l, bool terpilih, double lebarKanvas) {
     final gaya = _font[l.font]().copyWith(
