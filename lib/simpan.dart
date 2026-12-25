@@ -14,18 +14,29 @@ Future<void> setKeSdCard(bool v) async {
   await p.setBool('ke_sd', v);
 }
 
-Future<bool> adaSdCard() async {
-  final d = await getExternalStorageDirectories(
-      type: StorageDirectory.pictures);
-  return d != null && d.length > 1;
+Future<Directory?> folderSd() async {
+  final utama = await getExternalStorageDirectory();
+  if (utama == null) return null;
+  final bagian = utama.path.split('/Android/');
+  if (bagian.length < 2) return null;
+  try {
+    for (final e in Directory('/storage').listSync()) {
+      final nama = e.path.split('/').last;
+      if (nama != 'emulated' && nama != 'self') {
+        return Directory(
+            '/storage/$nama/Android/${bagian[1]}/Pictures/Editanku');
+      }
+    }
+  } catch (_) {}
+  return null;
 }
+
+Future<bool> adaSdCard() async => await folderSd() != null;
 
 Future<bool> simpanEditan(File f, String nama) async {
   if (await keSdCard()) {
-    final d = await getExternalStorageDirectories(
-        type: StorageDirectory.pictures);
-    if (d != null && d.length > 1) {
-      final folder = Directory('${d[1].path}/Editanku');
+    final folder = await folderSd();
+    if (folder != null) {
       await folder.create(recursive: true);
       await f.copy('${folder.path}/$nama');
       return true;
