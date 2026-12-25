@@ -395,7 +395,16 @@ static final _font = <TextStyle Function()>[
   }
 
   Widget _tombolKecil(IconData ikon, VoidCallback aksi) {
-    return Listener(
+    final l = (_pilih >= 0 && _pilih < _lapisan.length)
+        ? _lapisan[_pilih]
+        : null;
+    final s = l?.skala ?? 1;
+    final p = l?.putar ?? 0;
+    return Transform.rotate(
+      angle: -p,
+      child: Transform.scale(
+        scale: 1 / s,
+        child: Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) => aksi(),
       child: Container(
@@ -408,7 +417,7 @@ static final _font = <TextStyle Function()>[
         ),
         child: Icon(ikon, size: 20, color: Colors.black87),
       ),
-    );
+    )));
   }
     Widget _teksWidget2(LapisanTeks l, bool terpilih, double lebarKanvas) {
     final gaya = _font[l.font]().copyWith(
