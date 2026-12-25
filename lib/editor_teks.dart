@@ -396,16 +396,17 @@ static final _font = <TextStyle Function()>[
 
   Widget _tombolKecil(IconData ikon, VoidCallback aksi) {
     return Listener(
+      behavior: HitTestBehavior.opaque,
       onPointerDown: (_) => aksi(),
       child: Container(
-        width: 28,
-        height: 28,
+        width: 44,
+        height: 44,
         decoration: const BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
           boxShadow: [BoxShadow(color: Colors.black38, blurRadius: 4)],
         ),
-        child: Icon(ikon, size: 16, color: Colors.black87),
+        child: Icon(ikon, size: 20, color: Colors.black87),
       ),
     );
   }
