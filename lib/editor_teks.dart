@@ -579,7 +579,6 @@ static final _font = <TextStyle Function()>[
   child: _tombolKecil(Icons.rotate_right, () {}),
 ),
                     ),
-                  ),
                 ],
               ],
             ),
