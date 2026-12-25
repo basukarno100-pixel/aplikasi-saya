@@ -402,8 +402,6 @@ static final _font = <TextStyle Function()>[
     final p = l?.putar ?? 0;
     return Transform.rotate(
       angle: -p,
-      child: Transform.scale(
-        scale: 1 / s,
         child: Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) => aksi(),
@@ -457,7 +455,9 @@ static final _font = <TextStyle Function()>[
     return Opacity(
       opacity: l.opasitas,
       child: Container(
-        width: l.lebar * lebarKanvas * l.skala,
+        constraints: BoxConstraints(
+  maxWidth: l.lebar * lebarKanvas * l.skala,
+),
         padding: EdgeInsets.symmetric(
           horizontal: l.jarakLatar * l.skala,
           vertical: l.jarakLatar * 0.6 * l.skala,
