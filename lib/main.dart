@@ -12,6 +12,7 @@ import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 import 'editor_teks.dart';
+import 'simpan.dart';
 
 String? pinSesi;
 
@@ -516,10 +517,16 @@ class _EditFotoState extends State<EditFoto> {
           final sementara =
               File('${(await getTemporaryDirectory()).path}/$nama');
           await sementara.writeAsBytes(hasil);
-          await PhotoManager.editor
-              .saveImageWithPath(sementara.path, title: nama);
-          if (await sementara.exists()) await sementara.delete();
-          if (mounted) Navigator.pop(context, true);
+          final ok = await simpanEditan(sementara, nama);
+if (await sementara.exists()) await sementara.delete();
+if (!mounted) return;
+if (ok) {
+  Navigator.pop(context, true);
+} else {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Kartu SD tidak ditemukan')),
+  );
+}
         },
       ),
     );
