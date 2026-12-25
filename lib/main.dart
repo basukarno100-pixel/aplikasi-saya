@@ -85,7 +85,7 @@ Future<String?> mintaPin(BuildContext context) async {
 class Gudang {
   static Future<Directory> folder(String nama) async {
     final dasar = await getApplicationDocumentsDirectory();
-    final f = Directory('${dasar.path}/$nama');
+    final f = Directory('${e.path}/PictMemeEditan');
     if (!await f.exists()) await f.create(recursive: true);
     return f;
   }
