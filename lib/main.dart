@@ -228,6 +228,8 @@ class _GaleriState extends State<Galeri> {
       return;
     }
     final daftar = await album.first.getAssetListPaged(page: 0, size: 5000);
+        daftar.sort((a, b) =>
+    b.createDateTime.compareTo(a.createDateTime));
     if (mounted) {
       setState(() {
         aset = daftar;
@@ -257,7 +259,7 @@ class _GaleriState extends State<Galeri> {
                       context,
                       MaterialPageRoute(builder: (_) => Pratinjau(aset: a)),
                     );
-                    if (berubah == true) muat();
+                    muat();
                   },
                   child: Stack(
                     fit: StackFit.expand,
