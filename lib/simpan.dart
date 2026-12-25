@@ -18,6 +18,7 @@ Future<Directory?> folderSd() async {
   try {
     final dirs = await getExternalStorageDirectories();
     if (dirs == null) return null;
+        errorTerakhir = dirs.map((d) => d.path).join(' | ');
     for (final d in dirs) {
       if (d.path.contains('-')) {
         return Directory('${d.path}/PictMemeEditan');
