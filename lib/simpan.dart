@@ -27,19 +27,25 @@ Future<Directory?> folderSd() async {
             '/storage/$nama/Android/${bagian[1]}/Pictures/Editanku');
       }
     }
-  } catch (_) {}
+  } catch (e) { errorTerakhir = '$e'; }
   return null;
 }
 
+String? errorTerakhir;
 Future<bool> adaSdCard() async => await folderSd() != null;
 
 Future<bool> simpanEditan(File f, String nama) async {
   if (await keSdCard()) {
     final folder = await folderSd();
-    if (folder != null) {
-      await folder.create(recursive: true);
-      await f.copy('${folder.path}/$nama');
-      return true;
+    try {
+      if (folder != null) {
+        await folder.create(recursive: true);
+        await f.copy('${folder.path}/$nama');
+        return true;
+      }
+      errorTerakhir = 'folder SD null';
+    } catch (e) {
+      errorTerakhir = '$e';
     }
     return false;
   }
