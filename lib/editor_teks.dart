@@ -529,12 +529,13 @@ static final _font = <TextStyle Function()>[
                             }),
                             child: Transform.rotate(
                                 angle: _lapisan[i].putar,
-                            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
+                            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
+                ),
                         if (i == _pilih && !_menyimpan) ...[
                   Positioned(
                     left: 14,
@@ -580,7 +581,6 @@ static final _font = <TextStyle Function()>[
                           ),
                         ),
                       ),
-                    ),
                   ]),
                 );
               }),
