@@ -204,7 +204,7 @@ class Galeri extends StatefulWidget {
 
 class _GaleriState extends State<Galeri> {
   List<AssetEntity> aset = [];
-  int tab = 0
+  int tab = 0;
   String pesan = 'Memuat...';
 
   @override
