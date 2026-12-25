@@ -329,6 +329,8 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
         return SingleChildScrollView(child: Column(children: [
           const Text('Spasi huruf'),
           Slider(value: l.spasiHuruf, min: 0, max: 12, onChanged: (v) => setState(() => l.spasiHuruf = v)),
+          const Text('3D'),
+          Slider(value: l.dalam3d, min: 0, max: 20, onChanged: (v) => setState(() => l.dalam3d = v)),
           const Text('Spasi baris'),
           Slider(value: l.spasiBaris, min: 0.8, max: 2.5, onChanged: (v) => setState(() => l.spasiBaris = v)),
           const Text('Lengkung'),
