@@ -15,10 +15,19 @@ Future<void> setKeSdCard(bool v) async {
 }
 
 Future<Directory?> folderSd() async {
-  final utama = await getExternalStorageDirectory();
-  if (utama == null) return null;
-  final bagian = utama.path.split('/Android/');
-  if (bagian.length < 2) return null;
+  try {
+    final dirs = await getExternalStorageDirectories();
+    if (dirs == null) return null;
+    for (final d in dirs) {
+      if (d.path.contains('-')) {
+        return Directory('${d.path}/PictMemeEditan');
+      }
+    }
+  } catch (e) {
+    errorTerakhir = '$e';
+  }
+  return null;
+}
   try {
     for (final e in Directory('/storage').listSync()) {
       final nama = e.path.split('/').last;
