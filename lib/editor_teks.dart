@@ -322,14 +322,14 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
           Slider(value: l.opasitas, min: 0.1, max: 1, onChanged: (v) => setState(() => l.opasitas = v)),
         ]);
       case 7:
-        return Column(children: [
+        return SingleChildScrollView(child: Column(children: [
           const Text('Spasi huruf'),
           Slider(value: l.spasiHuruf, min: 0, max: 12, onChanged: (v) => setState(() => l.spasiHuruf = v)),
           const Text('Spasi baris'),
           Slider(value: l.spasiBaris, min: 0.8, max: 2.5, onChanged: (v) => setState(() => l.spasiBaris = v)),
           const Text('Lengkung'),
           Slider(value: l.lengkung, min: -100, max: 100, onChanged: (v) => setState(() => l.lengkung = v)),
-        ]);
+        ]));
        case 8:
       return SingleChildScrollView(child: Column(children: [
         const Text('Putar'),
