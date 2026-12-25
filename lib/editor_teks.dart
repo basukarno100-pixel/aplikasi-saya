@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'dart:typed_data';
 import 'lapisan_teks.dart';
+import 'widget_teks.dart';
 
 class EditorTeks extends StatefulWidget {
   final Uint8List data;
@@ -548,7 +549,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(28),
-                  child: _teksWidget2(_lapisan[i], i == _pilih, c.maxWidth),
+                  child: widgetTeks(_lapisan[i], c.maxWidth), terpilih: i == _pilih, tampilBingkai: !_menyimpan),
                 ),
                         if (i == _pilih && !_menyimpan) ...[
                   Positioned(
