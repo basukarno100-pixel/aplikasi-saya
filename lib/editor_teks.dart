@@ -459,6 +459,28 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
           : null,
     );
     final rataTeks = l.rata == 0 ? TextAlign.left : (l.rata == 2 ? TextAlign.right : TextAlign.center);
+      Widget buatTeks(LapisanTeks l, TextStyle gaya) {
+  if (l.lengkung == 0) {
+    return Text(l.teks, textAlign: rataTeks, style: gaya);
+  }
+  final huruf = l.teks.split('');
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < huruf.length; i++)
+        Builder(builder: (_) {
+          final t = i - (huruf.length - 1) / 2;
+          return Transform.translate(
+            offset: Offset(0, t * t * l.lengkung * 2.5),
+            child: Transform.rotate(
+              angle: t * l.lengkung * 0.12,
+              child: Text(huruf[i], style: gaya),
+            ),
+          );
+        }),
+    ],
+  );
+}
     Widget isi = Stack(children: [
       if (l.tebalGaris > 0)
         buatTeks(l, gaya.copyWith(
@@ -467,7 +489,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
             ..strokeWidth = l.tebalGaris * l.skala
             ..color = l.garis,
         )),
-      buatTeks(l, gaya, rataTeks),
+      buatTeks(l, gaya),
     ]);
     if (l.gradasi) {
       isi = ShaderMask(
