@@ -537,6 +537,8 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
                         top: _lapisan[i].y * c.maxHeight,
                         child: FractionalTranslation(
                           translation: const Offset(-0.5, -0.5),
+                          child: Transform.rotate(
+                            angle: _lapisan[i].putar,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => setState(() => _pilih = i),
@@ -558,8 +560,6 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
                               l.skala = (_skalaAwal * d.scale).clamp(0.3, 5);
                               l.putar = _putarAwal + d.rotation;
                             }),
-                            child: Transform.rotate(
-                                angle: _lapisan[i].putar,
                             child: Stack(
               clipBehavior: Clip.none,
               children: [
