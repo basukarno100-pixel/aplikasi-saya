@@ -25,6 +25,8 @@ class LapisanTeks {
   bool gradasi = false;
   Color warna2 = Colors.pink;
   double opasitas = 1;
+  double dalam3d = 0;
+  Color warna3d = Colors.black;
     LapisanTeks salin() => LapisanTeks()
     ..teks = teks
     ..x = (x + 0.03).clamp(0.0, 1.0)
@@ -52,7 +54,9 @@ class LapisanTeks {
     ..jarakLatar = jarakLatar
     ..gradasi = gradasi
     ..warna2 = warna2
-    ..opasitas = opasitas;
+    ..opasitas = opasitas
+    ..dalam3d = dalam3d
+    ..warna3d = warna3d;
 }
 
 class EditorTeks extends StatefulWidget {
@@ -454,9 +458,10 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
       ]),
       decorationColor: l.warna,
       color: l.gradasi ? Colors.white : l.warna,
-      shadows: l.bayangan
-          ? [Shadow(color: Colors.black54, blurRadius: 6 * l.skala, offset: Offset(2 * l.skala, 2 * l.skala))]
-          : null,
+      shadows: [
+  if (l.bayangan) Shadow(color: Colors.black54, blurRadius: 6 * l.skala, offset: Offset(2 * l.skala, 2 * l.skala)),
+  for (var i = 1; i <= l.dalam3d; i++) Shadow(color: l.warna3d, offset: Offset(i * l.skala, i * l.skala)),
+],
     );
     final rataTeks = l.rata == 0 ? TextAlign.left : (l.rata == 2 ? TextAlign.right : TextAlign.center);
       Widget buatTeks(LapisanTeks l, TextStyle gaya) {
