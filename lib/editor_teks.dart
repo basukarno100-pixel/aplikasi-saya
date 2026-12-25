@@ -9,7 +9,7 @@ import 'dart:typed_data';
 
 class LapisanTeks {
   String teks = 'Teks';
-  double x = 0.5, y = 0.5, skala = 1, putar = 0;
+  double x = 0.5, y = 0.5, skala = 1, putar = 0, lengkung = 0;
   int font = 10;
   Color warna = Colors.yellow;
   Color garis = Colors.red;
@@ -31,6 +31,7 @@ class LapisanTeks {
     ..y = (y + 0.03).clamp(0.0, 1.0)
     ..skala = skala
     ..putar = putar
+    ..lengkung = lengkung
     ..font = font
     ..warna = warna
     ..garis = garis
