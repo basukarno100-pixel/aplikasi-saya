@@ -461,13 +461,13 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
     final rataTeks = l.rata == 0 ? TextAlign.left : (l.rata == 2 ? TextAlign.right : TextAlign.center);
     Widget isi = Stack(children: [
       if (l.tebalGaris > 0)
-        Text(l.teks, textAlign: rataTeks, style: gaya.copyWith(
+        buatTeks(l, gaya.copyWith(
           foreground: Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = l.tebalGaris * l.skala
             ..color = l.garis,
         )),
-      Text(l.teks, textAlign: rataTeks, style: gaya),
+      buatTeks(l, gaya, rataTeks),
     ]);
     if (l.gradasi) {
       isi = ShaderMask(
