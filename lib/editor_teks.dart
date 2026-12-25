@@ -149,6 +149,28 @@ static final _font = <TextStyle Function()>[
 
   Widget _teksWidget(LapisanTeks l, bool terpilih) {
     final dasar = _font[l.font]().copyWith(fontSize: 42 * l.skala, height: 1.1);
+Widget buatTeks(LapisanTeks l, TextStyle gaya) {
+  if (l.lengkung == 0) {
+    return Text(l.teks, textAlign: TextAlign.center, style: gaya);
+  }
+  final huruf = l.teks.split('');
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < huruf.length; i++)
+        Builder(builder: (_) {
+          final t = i - (huruf.length - 1) / 2;
+          return Transform.translate(
+            offset: Offset(0, t * t * l.lengkung * 2.5),
+            child: Transform.rotate(
+              angle: t * l.lengkung * 0.12,
+              child: Text(huruf[i], style: gaya),
+            ),
+          );
+        }),
+    ],
+  );
+}
     return Opacity(
   opacity: l.opasitas,
   child: Transform.rotate(
@@ -162,17 +184,15 @@ static final _font = <TextStyle Function()>[
       child: Stack(
         children: [
           if (l.tebalGaris > 0)
-            Text(l.teks,
-                textAlign: TextAlign.center,
-                style: dasar.copyWith(
+          buatTeks(l,
+           dasar.copyWith(
                     foreground: Paint()
                       ..style = PaintingStyle.stroke
                       ..strokeWidth = l.tebalGaris * l.skala
                       ..strokeJoin = StrokeJoin.round
                       ..color = l.garis)),
-          Text(l.teks,
-              textAlign: TextAlign.center,
-              style: dasar.copyWith(
+           buatTeks(l,
+            dasar.copyWith(
                   color: l.warna,
                   shadows: l.bayangan
                       ? const [
