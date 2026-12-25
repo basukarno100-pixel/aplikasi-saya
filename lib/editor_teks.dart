@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'dart:typed_data';
 import 'lapisan_teks.dart';
 import 'widget_teks.dart';
+import 'simpan.dart';
 
 class EditorTeks extends StatefulWidget {
   final Uint8List data;
@@ -94,10 +95,16 @@ static final _font = <TextStyle Function()>[
       final sementara =
           File('${(await getTemporaryDirectory()).path}/$nama');
       await sementara.writeAsBytes(data!.buffer.asUint8List());
-      await PhotoManager.editor
-          .saveImageWithPath(sementara.path, title: nama);
-      if (await sementara.exists()) await sementara.delete();
-      if (mounted) Navigator.pop(context, true);
+      final ok = await simpanEditan(sementara, nama);
+if (await sementara.exists()) await sementara.delete();
+if (!mounted) return;
+if (ok) {
+  Navigator.pop(context, true);
+} else {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Kartu SD tidak ditemukan')),
+  );
+}
     } finally {
       if (mounted) setState(() => _menyimpan = false);
     }
