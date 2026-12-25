@@ -251,7 +251,15 @@ class _GaleriState extends State<Galeri> {
   return true;
 }).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Galeri Saya')),
+appBar: AppBar(
+  title: const Text('GaleriKu'),
+  actions: [
+    IconButton(
+      icon: const Icon(Icons.settings),
+      onPressed: () => dialogSimpan(context),
+    ),
+  ],
+),
           bottomNavigationBar: NavigationBar(
   selectedIndex: tab,
   onDestinationSelected: (i) =>
