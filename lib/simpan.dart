@@ -26,7 +26,7 @@ Future<Directory?> folderSd() async {
     }
         for (final e in Directory('/storage').listSync()) {
       if (e.path.contains('-')) {
-        final f = Directory('${e.path}/PictMemeEditan');
+   final f = Directory('${e.path}/Android/data/com.example.galeri_offline/files/PictMemeEditan');
         await f.create(recursive: true);
         return f;
       }
