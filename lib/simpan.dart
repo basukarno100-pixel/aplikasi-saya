@@ -24,6 +24,13 @@ Future<Directory?> folderSd() async {
         return Directory('${d.path}/PictMemeEditan');
       }
     }
+        for (final e in Directory('/storage').listSync()) {
+      if (!e.path.contains('emulated') && !e.path.endsWith('self')) {
+        final f = Directory('${e.path}/PictMemeEditan');
+        await f.create(recursive: true);
+        return f;
+      }
+    }
   } catch (e) {
     errorTerakhir = '$e';
   }
