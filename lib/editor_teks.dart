@@ -18,7 +18,7 @@ class LapisanTeks {
     bool tebal = false, miring = false;
   bool garisBawah = false, coret = false;
   int rata = 1;
-  double spasiHuruf = 0, spasiBaris = 1.2, lengkung = 0;
+  double spasiHuruf = 0, spasiBaris = 1.2;
   double lebar = 0.8, tinggi = 0.2;
   Color latar = Colors.transparent;
   double lengkungLatar = 8, jarakLatar = 8;
