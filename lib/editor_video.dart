@@ -106,7 +106,10 @@ class _EditorVideoState extends State<EditorVideo> {
     setState(() => _proses = true);
     await pemutar.pause();
     try {
-      final ukuran = pemutar.value.size;
+      final mentah = pemutar.value.size;
+      final ukuran = pemutar.value.rotationCorrection % 180 == 0
+    ? mentah
+    : Size(mentah.height, mentah.width);
       int genap(double v) => math.max(2, (v.round() ~/ 2) * 2);
       final data = pve.VideoRenderData(
         videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(widget.berkas))],
@@ -117,7 +120,6 @@ class _EditorVideoState extends State<EditorVideo> {
           y: (_kotak.top * ukuran.height).round(),
           width: genap(_kotak.width * ukuran.width),
           height: genap(_kotak.height * ukuran.height),
-          rotateTurns: pemutar.value.rotationCorrection ~/ 90,
         ),
                 imageLayers: _overlay == null
             ? []
