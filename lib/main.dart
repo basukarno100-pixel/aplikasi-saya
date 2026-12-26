@@ -531,8 +531,9 @@ if (!mounted) return;
 if (ok) {
   Navigator.pop(context, true);
 } else {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Kartu SD tidak ditemukan')),
+     ScaffoldMessenger.of(context).showSnackBar(
+     SnackBar(content: Text('Gagal menyimpan: ${errorTerakhir ?? ''}')),
+    );
   );
 }
         },
