@@ -213,7 +213,7 @@ class _EditorVideoState extends State<EditorVideo> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('${_pemutar.value.size.width.toInt()}x${_pemutar.value.size.height.toInt()} r${_pemutar.value.rotationCorrection}'),
+        title: Text('${pemutar.value.size.width.toInt()}x${pemutar.value.size.height.toInt()} r${pemutar.value.rotationCorrection}'),
         actions: [
           IconButton(
             icon: _proses
