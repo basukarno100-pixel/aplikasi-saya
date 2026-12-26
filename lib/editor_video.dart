@@ -254,8 +254,9 @@ class _EditorVideoState extends State<EditorVideo> {
         valueListenable: pemutar,
         builder: (context, nilai, _) {
           final detik = nilai.position.inMilliseconds / 1000;
-          final mulai = _waktuTeks.start;
-          final selesai = _waktuTeks.end;
+          final mulai = _waktuTeks?.start ?? 0.0;
+          final selesai =
+              _waktuTeks?.end ?? nilai.duration.inMilliseconds / 1000;
           final jalan = nilai.isPlaying;
           final p = selesai > mulai
               ? ((detik - mulai) / (selesai - mulai)).clamp(0.0, 1.0)
