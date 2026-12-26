@@ -23,6 +23,8 @@ class _EditorVideoState extends State<EditorVideo> {
   bool _siap = false;
   bool _proses = false;
   Uint8List? _overlay;
+    RangeValues? _waktuTeks;
+  int _gerak = 0; // 0 diam, 1 gulir, 2 hujan
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _EditorVideoState extends State<EditorVideo> {
       setState(() {
         _siap = true;
         _trim = RangeValues(0, pemutar.value.duration.inMilliseconds / 1000);
+        _waktuTeks = _trim;
       });
       pemutar.setLooping(true);
       pemutar.play();
@@ -122,6 +125,52 @@ class _EditorVideoState extends State<EditorVideo> {
                   image: pve.EditorLayerImage.memory(_overlay!),
                   offset: Offset.zero,
                   size: ukuran,
+                                  startTime: Duration(
+                  milliseconds: (((_waktuTeks?.start ?? _trim!.start) -
+                              _trim!.start) *
+                          1000)
+                      .round()
+                      .clamp(0, 1 << 30),
+                ),
+                endTime: Duration(
+                  milliseconds: (((_waktuTeks?.end ?? _trim!.end) -
+                              _trim!.start) *
+                          1000)
+                      .round()
+                      .clamp(0, 1 << 30),
+                ),
+                keyframes: _gerak == 0
+                    ? []
+                    : [
+                        pve.TimelineKeyframe(
+                          time: Duration(
+                            milliseconds:
+                                (((_waktuTeks?.start ?? _trim!.start) -
+                                            _trim!.start) *
+                                        1000)
+                                    .round()
+                                    .clamp(0, 1 << 30),
+                          ),
+                          offset: _gerak == 1
+                              ? Offset(ukuran.width, 0)
+                              : Offset(0, -ukuran.height),
+                          curve: pve.AnimationCurve.linear,
+                        ),
+                        pve.TimelineKeyframe(
+                          time: Duration(
+                            milliseconds:
+                                (((_waktuTeks?.end ?? _trim!.end) -
+                                            _trim!.start) *
+                                        1000)
+                                    .round()
+                                    .clamp(0, 1 << 30),
+                          ),
+                          offset: _gerak == 1
+                              ? Offset(-ukuran.width, 0)
+                              : Offset(0, ukuran.height),
+                          curve: pve.AnimationCurve.linear,
+                        ),
+                      ],
                 ),
               ],
         imageBytesWithCropping: true,
@@ -263,6 +312,39 @@ class _EditorVideoState extends State<EditorVideo> {
                 style: const TextStyle(color: Colors.white),
               ),
             ),
+                        Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final (i, nama) in [
+                  (0, 'Diam'),
+                  (1, 'Gulir'),
+                  (2, 'Hujan'),
+                ])
+                  ChoiceChip(
+                    label: Text(nama),
+                    selected: _gerak == i,
+                    onSelected: (_) => setState(() => _gerak = i),
+                  ),
+              ],
+            ),
+            if (_overlay != null && _waktuTeks != null) ...[
+              Text(
+                'Waktu teks: ${_detik(_waktuTeks!.start)} - '
+                '${_detik(_waktuTeks!.end)}',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              RangeSlider(
+                values: _waktuTeks!,
+                min: 0,
+                max: total,
+                activeColor: Colors.amber,
+                onChanged: (v) {
+                  if (v.end - v.start < 0.5) return;
+                  setState(() => _waktuTeks = v);
+                },
+              ),
+            ],
             RangeSlider(
               values: _trim!,
               min: 0,
