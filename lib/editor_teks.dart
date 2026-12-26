@@ -13,7 +13,8 @@ import 'halaman_potong.dart';
 
 class EditorTeks extends StatefulWidget {
   final Uint8List data;
-  const EditorTeks({super.key, required this.data});
+  final bool overlay;
+  const EditorTeks({super.key, required this.data, this.overlay = false});
   @override
   State<EditorTeks> createState() => _EditorTeksState();
 }
@@ -86,9 +87,13 @@ static final _font = <TextStyle Function()>[
       setState(() => l.teks = hasil.trim());
     }
   }
-
+  
+  bool _sembunyi = false;
   Future<void> _simpan() async {
     setState(() => _menyimpan = true);
+        if (widget.overlay) {
+      setState(() => _sembunyi = true);
+    }
     await WidgetsBinding.instance.endOfFrame;
     try {
       final batas =
@@ -99,6 +104,12 @@ static final _font = <TextStyle Function()>[
         : _ukuranGambar!.width / _ukuranGambar!.height);
       final gambar = await batas.toImage(pixelRatio: rasio.clamp(1, 4));
       final data = await gambar.toByteData(format: ui.ImageByteFormat.png);
+            if (widget.overlay) {
+        if (mounted) {
+          Navigator.pop(context, data!.buffer.asUint8List());
+        }
+        return;
+      }
       final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.png';
       final sementara =
           File('${(await getTemporaryDirectory()).path}/$nama');
@@ -573,11 +584,13 @@ Future<void> _pilihFilter() async {
                 return RepaintBoundary(
                   key: _kunci,
                   child: Stack(fit: StackFit.expand, children: [
-                    ColorFiltered(
+                    Opacity(
+                      opacity: _sembunyi ? 0 : 1,
+                      child: ColorFiltered(
   colorFilter: ColorFilter.matrix(_filter ??
       const [1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]),
   child: Image.memory(_data, fit: BoxFit.cover),
-),
+)),
                     for (var i = 0; i < _lapisan.length; i++)
                       Positioned(
                         left: _lapisan[i].x * c.maxWidth,
