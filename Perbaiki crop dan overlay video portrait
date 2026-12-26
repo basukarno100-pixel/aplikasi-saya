@@ -79,7 +79,10 @@ class _EditorVideoState extends State<EditorVideo> {
       '${s.floor() ~/ 60}:${(s.floor() % 60).toString().padLeft(2, '0')}';
 
     Future<void> _editTeks() async {
-    final ukuran = pemutar.value.size;
+    final mentah = pemutar.value.size;
+    final ukuran = pemutar.value.rotationCorrection % 180 == 0
+    ? mentah
+    : Size(mentah.height, mentah.width);
     if (ukuran.width == 0) return;
     final skala = ukuran.width > 1080 ? 1080 / ukuran.width : 1.0;
     final frame =
@@ -111,15 +114,22 @@ class _EditorVideoState extends State<EditorVideo> {
     ? mentah
     : Size(mentah.height, mentah.width);
       int genap(double v) => math.max(2, (v.round() ~/ 2) * 2);
+      final putar = pemutar.value.rotationCorrection;
+      final kotakMentah = switch (putar) {
+     90 => Rect.fromLTWH(_kotak.top, 1 - _kotak.right, _kotak.height, _kotak.width),
+     270 => Rect.fromLTWH(1 - _kotak.bottom, _kotak.left, _kotak.height, _kotak.width),
+     180 => Rect.fromLTWH(1 - _kotak.right, 1 - _kotak.bottom, _kotak.width, _kotak.height),
+  _ => _kotak,
+};
       final data = pve.VideoRenderData(
         videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(widget.berkas))],
         startTime: Duration(milliseconds: (_trim!.start * 1000).round()),
         endTime: Duration(milliseconds: (_trim!.end * 1000).round()),
         transform: pve.ExportTransform(
-          x: (_kotak.left * ukuran.width).round(),
-          y: (_kotak.top * ukuran.height).round(),
-          width: genap(_kotak.width * ukuran.width),
-          height: genap(_kotak.height * ukuran.height),
+        x: (kotakMentah.left * mentah.width).round(),
+        y: (kotakMentah.top * mentah.height).round(),
+        width: genap(kotakMentah.width * mentah.width),
+        height: genap(kotakMentah.height * mentah.height),
         ),
                 imageLayers: _overlay == null
             ? []
@@ -228,7 +238,10 @@ class _EditorVideoState extends State<EditorVideo> {
   }
 
   Widget _areaVideo() {
-    final ukuran = pemutar.value.size;
+    final mentah = pemutar.value.size;
+    final ukuran = pemutar.value.rotationCorrection % 180 == 0
+    ? mentah
+    : Size(mentah.height, mentah.width);
     return LayoutBuilder(
       builder: (_, c) {
         final skala = math.min(c.maxWidth / ukuran.width, c.maxHeight / ukuran.height);
