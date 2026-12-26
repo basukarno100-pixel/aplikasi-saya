@@ -491,7 +491,7 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
       ),
     );
   }
-Future<void> _pilihPotong() async {
+  
 Future<void> _pilihPotong() async {
   final ukuran = _ukuranGambar;
   if (ukuran == null) return;
