@@ -245,12 +245,41 @@ class _EditorVideoState extends State<EditorVideo> {
               width: tampil.width, height: tampil.height,
               child: VideoPlayer(pemutar),
             ),
-                        if (_overlay != null)
-              Positioned(
-                left: asal.dx, top: asal.dy,
-                width: tampil.width, height: tampil.height,
-                child: Image.memory(_overlay!, fit: BoxFit.fill),
-              ),
+           if (_overlay != null)
+  Positioned(
+    left: asal.dx, top: asal.dy,
+    width: tampil.width, height: tampil.height,
+    child: ClipRect(
+      child: ValueListenableBuilder<VideoPlayerValue>(
+        valueListenable: pemutar,
+        builder: (context, nilai, _) {
+          final detik = nilai.position.inMilliseconds / 1000;
+          final mulai = _waktuTeks.start;
+          final selesai = _waktuTeks.end;
+          final jalan = nilai.isPlaying;
+          final p = selesai > mulai
+              ? ((detik - mulai) / (selesai - mulai)).clamp(0.0, 1.0)
+              : 0.0;
+          final geser = !jalan
+              ? Offset.zero
+              : _gerak == 1
+                  ? Offset(tampil.width * (1 - 2 * p), 0)
+                  : _gerak == 2
+                      ? Offset(0, tampil.height * (-1 + 2 * p))
+                      : Offset.zero;
+          final kelihatan =
+              !jalan || (detik >= mulai && detik <= selesai);
+          return Opacity(
+            opacity: kelihatan ? 1 : 0,
+            child: Transform.translate(
+              offset: geser,
+              child: Image.memory(_overlay!, fit: BoxFit.fill),
+            ),
+          );
+        },
+      ),
+    ),
+  ),
             Positioned.fill(child: CustomPaint(painter: _PelukisKotak(kotakPx))),
             Positioned(
               left: kotakPx.left + 24, top: kotakPx.top + 24,
