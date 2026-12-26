@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:video_player/video_player.dart';
+import 'dart:typed_data';
+import 'editor_teks.dart';
 
 class EditorVideo extends StatefulWidget {
   final File berkas;
@@ -20,6 +22,7 @@ class _EditorVideoState extends State<EditorVideo> {
   RangeValues? _trim;
   bool _siap = false;
   bool _proses = false;
+  Uint8List? _overlay;
 
   @override
   void initState() {
@@ -72,6 +75,29 @@ class _EditorVideoState extends State<EditorVideo> {
   String _detik(double s) =>
       '${s.floor() ~/ 60}:${(s.floor() % 60).toString().padLeft(2, '0')}';
 
+    Future<void> _editTeks() async {
+    final ukuran = pemutar.value.size;
+    if (ukuran.width == 0) return;
+    final skala = ukuran.width > 1080 ? 1080 / ukuran.width : 1.0;
+    final frame =
+        await pve.ProVideoEditor.instance.getSingleThumbnail(
+      pve.SingleThumbnailConfigs(
+        video: pve.EditorVideo.file(widget.berkas),
+        outputSize: Size(ukuran.width * skala, ukuran.height * skala),
+        position: pve.ThumbnailPosition.first,
+      ),
+    );
+    if (frame == null || !mounted) return;
+    final hasil = await Navigator.push<Uint8List>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditorTeks(data: frame, overlay: true),
+      ),
+    );
+    if (hasil != null && mounted) {
+      setState(() => _overlay = hasil);
+    }
+  }
   Future<void> _ekspor() async {
     if (_proses || _trim == null) return;
     setState(() => _proses = true);
@@ -89,6 +115,16 @@ class _EditorVideoState extends State<EditorVideo> {
           width: genap(_kotak.width * ukuran.width),
           height: genap(_kotak.height * ukuran.height),
         ),
+                imageLayers: _overlay == null
+            ? []
+            : [
+                pve.ImageLayer(
+                  image: pve.EditorLayerImage.memory(_overlay!),
+                  offset: Offset.zero,
+                  size: ukuran,
+                ),
+              ],
+        imageBytesWithCropping: true,
       );
       final hasil = await pve.ProVideoEditor.instance.renderVideo(data);
       final sementara = File(
@@ -160,6 +196,12 @@ class _EditorVideoState extends State<EditorVideo> {
               width: tampil.width, height: tampil.height,
               child: VideoPlayer(pemutar),
             ),
+                        if (_overlay != null)
+              Positioned(
+                left: asal.dx, top: asal.dy,
+                width: tampil.width, height: tampil.height,
+                child: Image.memory(_overlay!, fit: BoxFit.fill),
+              ),
             Positioned.fill(child: CustomPaint(painter: _PelukisKotak(kotakPx))),
             Positioned(
               left: kotakPx.left + 24, top: kotakPx.top + 24,
@@ -212,6 +254,14 @@ class _EditorVideoState extends State<EditorVideo> {
                     style: const TextStyle(color: Colors.white70)),
                 Text(_detik(_trim!.end), style: const TextStyle(color: Colors.white)),
               ],
+            ),
+                        TextButton.icon(
+              onPressed: _proses ? null : _editTeks,
+              icon: const Icon(Icons.text_fields, color: Colors.white),
+              label: Text(
+                _overlay == null ? 'Tambah teks' : 'Teks terpasang, ubah',
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
             RangeSlider(
               values: _trim!,
