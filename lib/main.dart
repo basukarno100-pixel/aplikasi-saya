@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 import 'editor_teks.dart';
 import 'simpan.dart';
+import 'editor_video.dart';
 
 String? pinSesi;
 
@@ -432,6 +433,24 @@ class _PratinjauState extends State<Pratinjau> {
                         context,
                         MaterialPageRoute(
                             builder: (_) => EditFoto(berkas: berkas!)),
+                      );
+                      if (tersimpan == true && mounted) {
+                        Navigator.pop(context, true);
+                      }
+                    },
+            ),
+                        if (widget.aset.type == AssetType.video)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: berkas == null
+                  ? null
+                  : () async {
+                      await pemutar?.pause();
+                      final tersimpan = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditorVideo(berkas: berkas!),
+                        ),
                       );
                       if (tersimpan == true && mounted) {
                         Navigator.pop(context, true);
