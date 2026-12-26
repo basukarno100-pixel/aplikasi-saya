@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:pro_video_editor/pro_video_editor.dart';
+import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:video_player/video_player.dart';
 
 class EditorVideo extends StatefulWidget {
@@ -79,18 +79,18 @@ class _EditorVideoState extends State<EditorVideo> {
     try {
       final ukuran = pemutar.value.size;
       int genap(double v) => math.max(2, (v.round() ~/ 2) * 2);
-      final data = VideoRenderData(
-        videoSegments: [VideoSegment(video: EditorVideo.file(widget.berkas))],
+      final data = pve.VideoRenderData(
+        videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(widget.berkas))],
         startTime: Duration(milliseconds: (_trim!.start * 1000).round()),
         endTime: Duration(milliseconds: (_trim!.end * 1000).round()),
-        transform: ExportTransform(
+        transform: pve.ExportTransform(
           x: (_kotak.left * ukuran.width).round(),
           y: (_kotak.top * ukuran.height).round(),
           width: genap(_kotak.width * ukuran.width),
           height: genap(_kotak.height * ukuran.height),
         ),
       );
-      final hasil = await ProVideoEditor.instance.renderVideo(data);
+      final hasil = await pve.ProVideoEditor.instance.renderVideo(data);
       final sementara = File(
         '${Directory.systemTemp.path}/edit_${DateTime.now().millisecondsSinceEpoch}.mp4',
       );
