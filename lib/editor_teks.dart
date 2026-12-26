@@ -23,6 +23,8 @@ class _EditorTeksState extends State<EditorTeks> {
   int _pilih = 0;
   int _tab = 0;
   Size? _ukuranGambar;
+  double? _rasioPotong;
+  List<double>? _filter;
   double _lebarKanvas = 1;
   bool _menyimpan = false;
   double _skalaAwal = 1, _putarAwal = 0;
@@ -88,7 +90,10 @@ static final _font = <TextStyle Function()>[
     try {
       final batas =
           _kunci.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final rasio = (_ukuranGambar?.width ?? _lebarKanvas) / _lebarKanvas;
+      final rasio = _rasioPotong ??
+        (_ukuranGambar == null
+        ? 1.0
+        : _ukuranGambar!.width / _ukuranGambar!.height);
       final gambar = await batas.toImage(pixelRatio: rasio.clamp(1, 4));
       final data = await gambar.toByteData(format: ui.ImageByteFormat.png);
       final nama = 'edit_${DateTime.now().millisecondsSinceEpoch}.png';
@@ -483,7 +488,56 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
       ),
     );
   }
+Future<void> _pilihPotong() async {
+  final pilihan = <String, double?>{
+    'Asli': null, '1:1': 1, '4:5': 4 / 5,
+    '3:4': 3 / 4, '9:16': 9 / 16, '16:9': 16 / 9,
+  };
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final e in pilihan.entries)
+          ListTile(
+            title: Text(e.key),
+            trailing: _rasioPotong == e.value
+                ? const Icon(Icons.check) : null,
+            onTap: () {
+              setState(() => _rasioPotong = e.value);
+              Navigator.pop(c);
+            },
+          ),
+      ]),
+    ),
+  );
+}
 
+Future<void> _pilihFilter() async {
+  final pilihan = <String, List<double>?>{
+    'Asli': null,
+    'Hitam-putih': [0.33,0.33,0.33,0,0, 0.33,0.33,0.33,0,0, 0.33,0.33,0.33,0,0, 0,0,0,1,0],
+    'Hangat': [0.39,0.77,0.19,0,0, 0.35,0.69,0.17,0,0, 0.27,0.53,0.13,0,0, 0,0,0,1,0],
+    'Dingin': [0.9,0,0,0,0, 0,1,0,0,0, 0,0,1.15,0,0, 0,0,0,1,0],
+    'Cerah': [1.2,0,0,0,-10, 0,1.2,0,0,-10, 0,0,1.2,0,-10, 0,0,0,1,0],
+  };
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final e in pilihan.entries)
+          ListTile(
+            title: Text(e.key),
+            trailing: _filter == e.value
+                ? const Icon(Icons.check) : null,
+            onTap: () {
+              setState(() => _filter = e.value);
+              Navigator.pop(c);
+            },
+          ),
+      ]),
+    ),
+  );
+}
   @override
   Widget build(BuildContext context) {
     final rasio = _ukuranGambar == null
@@ -506,8 +560,9 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
         backgroundColor: Colors.black,
         title: const Text('Edit Teks'),
         actions: [
-          TextButton(
-              onPressed: _menyimpan ? null : _simpan,
+          IconButton(tooltip: 'Potong', icon: const Icon(Icons.crop), onPressed: _pilihPotong),
+          IconButton(tooltip: 'Filter', icon: const Icon(Icons.auto_fix_high), onPressed: _pilihFilter),
+          IconButton(tooltip: 'Simpan', icon: const Icon(Icons.check), onPressed: _simpan),
               child: Text(_menyimpan ? 'Menyimpan...' : 'Simpan')),
         ],
       ),
@@ -521,7 +576,11 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
                 return RepaintBoundary(
                   key: _kunci,
                   child: Stack(fit: StackFit.expand, children: [
-                    Image.memory(widget.data, fit: BoxFit.cover),
+                    ColorFiltered(
+  colorFilter: ColorFilter.matrix(_filter ??
+      const [1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]),
+  child: Image.memory(widget.data, fit: BoxFit.cover),
+),
                     for (var i = 0; i < _lapisan.length; i++)
                       Positioned(
                         left: _lapisan[i].x * c.maxWidth,
