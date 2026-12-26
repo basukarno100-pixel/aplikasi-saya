@@ -540,9 +540,10 @@ Future<void> _pilihFilter() async {
 }
   @override
   Widget build(BuildContext context) {
-    final rasio = _ukuranGambar == null
+    final rasio = _rasioPotong ??
+      (_ukuranGambar == null
         ? 1.0
-        : _ukuranGambar!.width / _ukuranGambar!.height;
+        : _ukuranGambar!.width / _ukuranGambar!.height);
     final tab = [
       (Icons.auto_awesome, 'Gaya'),
       (Icons.font_download, 'Font'),
@@ -563,7 +564,6 @@ Future<void> _pilihFilter() async {
           IconButton(tooltip: 'Potong', icon: const Icon(Icons.crop), onPressed: _pilihPotong),
           IconButton(tooltip: 'Filter', icon: const Icon(Icons.auto_fix_high), onPressed: _pilihFilter),
           IconButton(tooltip: 'Simpan', icon: const Icon(Icons.check), onPressed: _simpan),
-              child: Text(_menyimpan ? 'Menyimpan...' : 'Simpan')),
         ],
       ),
       body: Column(children: [
