@@ -23,6 +23,7 @@ class _EditorTeksState extends State<EditorTeks> {
   int _pilih = 0;
   int _tab = 0;
   Size? _ukuranGambar;
+  late Uint8List _data;
   double? _rasioPotong;
   List<double>? _filter;
   double _lebarKanvas = 1;
@@ -51,7 +52,8 @@ static final _font = <TextStyle Function()>[
   @override
   void initState() {
     super.initState();
-      ui.decodeImageFromList(widget.data, (img) {
+    _data = widget.data;
+      ui.decodeImageFromList(_data, (img) {
         if (mounted) {
           setState(() =>
               _ukuranGambar = Size(img.width.toDouble(), img.height.toDouble()));
@@ -579,7 +581,7 @@ Future<void> _pilihFilter() async {
                     ColorFiltered(
   colorFilter: ColorFilter.matrix(_filter ??
       const [1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]),
-  child: Image.memory(widget.data, fit: BoxFit.cover),
+  child: Image.memory(_data, fit: BoxFit.cover),
 ),
                     for (var i = 0; i < _lapisan.length; i++)
                       Positioned(
