@@ -67,12 +67,18 @@ static final _font = <TextStyle Function()>[
       _lapisan.isEmpty ? null : _lapisan[_pilih.clamp(0, _lapisan.length - 1)];
 
   Future<void> _editTeks(LapisanTeks l) async {
-    final c = TextEditingController(text: l.teks);
+    final c = TextEditingController(
+    text: l.teks == 'Teks' ? '' : l.teks);
     final hasil = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Tulis teks'),
-        content: TextField(controller: c, autofocus: true, maxLines: 3),
+        content: TextField(
+  controller: c,
+  autofocus: true,
+  decoration: const InputDecoration(
+      hintText: 'Ketik di sini...'),
+),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
