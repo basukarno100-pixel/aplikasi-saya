@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'lapisan_teks.dart';
 import 'widget_teks.dart';
 import 'simpan.dart';
+import 'halaman_potong.dart';
 
 class EditorTeks extends StatefulWidget {
   final Uint8List data;
@@ -491,27 +492,21 @@ Widget buatTeks(LapisanTeks l, TextStyle gaya) {
     );
   }
 Future<void> _pilihPotong() async {
-  final pilihan = <String, double?>{
-    'Asli': null, '1:1': 1, '4:5': 4 / 5,
-    '3:4': 3 / 4, '9:16': 9 / 16, '16:9': 16 / 9,
-  };
-  await showModalBottomSheet<void>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        for (final e in pilihan.entries)
-          ListTile(
-            title: Text(e.key),
-            trailing: _rasioPotong == e.value
-                ? const Icon(Icons.check) : null,
-            onTap: () {
-              setState(() => _rasioPotong = e.value);
-              Navigator.pop(c);
-            },
-          ),
-      ]),
+Future<void> _pilihPotong() async {
+  final ukuran = _ukuranGambar;
+  if (ukuran == null) return;
+  final hasil = await Navigator.push<HasilPotong>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => HalamanPotong(data: _data, ukuran: ukuran),
     ),
   );
+  if (hasil == null || !mounted) return;
+  setState(() {
+    _data = hasil.data;
+    _ukuranGambar = hasil.ukuran;
+    _rasioPotong = null;
+  });
 }
 
 Future<void> _pilihFilter() async {
