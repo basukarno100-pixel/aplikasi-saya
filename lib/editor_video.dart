@@ -117,6 +117,7 @@ class _EditorVideoState extends State<EditorVideo> {
           y: (_kotak.top * ukuran.height).round(),
           width: genap(_kotak.width * ukuran.width),
           height: genap(_kotak.height * ukuran.height),
+          rotateTurns: pemutar.value.rotationCorrection ~/ 90,
         ),
                 imageLayers: _overlay == null
             ? []
